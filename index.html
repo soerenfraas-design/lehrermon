@@ -4368,7 +4368,7 @@ function fitMap7(){const cv=$('#map'),zp=$('#zonePanel'),mw=document.querySelect
  const top=mw.getBoundingClientRect().top+scrollY,zh=zp.getBoundingClientRect().height;
  const h=Math.round(Math.max(220,Math.min(720,vh-top-zh-nh-14)));if(Math.abs(cv.clientHeight-h)>2)cv.style.height=h+'px';}
 const _f7rh=renderHub;renderHub=function(m){_f7rh(m);const zp=$('#zonePanel');if(!zp)return;
- if(innerWidth<700){zp.classList.add('zp7');let after=zp;['.todbar','.yearbar','.advbanner'].forEach(sel=>{const el=document.querySelector(sel);if(el){el.classList.add('mv7');after.insertAdjacentElement('afterend',el);after=el;}});}
+ if(innerWidth<700){let after=zp;['.todbar','.yearbar','.advbanner'].forEach(sel=>{const el=document.querySelector(sel);if(el){el.classList.add('mv7');after.insertAdjacentElement('afterend',el);after=el;}});}
  if(RO7)RO7.disconnect();if(window.ResizeObserver){RO7=new ResizeObserver(()=>fitMap7());RO7.observe(zp);}
  fitMap7();requestAnimationFrame(fitMap7);setTimeout(fitMap7,350);};
 addEventListener('resize',()=>{if($('#zonePanel'))fitMap7();});
@@ -4388,6 +4388,48 @@ const _f7rt=renderTeam;renderTeam=function(msg){_f7rt(msg);const app=$('#app');i
  const show=i=>{TSEL7=i;cards.forEach((c,j)=>c.style.display=j===i?'':'none');bar.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j===i));};
  show(TSEL7);bar.querySelectorAll('[data-ts]').forEach(b=>b.onclick=()=>{sfx('click');show(+b.dataset.ts);const r=bar.getBoundingClientRect();if(r.top<0)scrollTo({top:scrollY+r.top-10,behavior:'smooth'});});
  const on=bar.querySelector('.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'center'});};
+
+/* ---------- Feste Aktionsleiste: Kampf- und Boss-Button sind immer da und leuchten nur auf ---------- */
+(()=>{const st=document.createElement('style');st.textContent=`
+#zonePanel.zfix{display:flex!important;flex-direction:column;gap:6px;height:auto;padding:8px 10px!important;overflow:hidden}
+#zonePanel.zfix .zh{display:flex;align-items:center;gap:6px;min-height:22px;white-space:nowrap}
+#zonePanel.zfix .zh b{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#zonePanel.zfix .zh .lv{flex:none}
+#zonePanel.zfix .zh .dots{margin:0 0 0 auto!important;flex:none}
+#zonePanel.zfix .zi{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:16px;line-height:16px}
+#zonePanel.zfix .zbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#zonePanel.zfix .zb{width:100%!important;margin:0!important;height:50px;padding:4px 6px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font-size:14.5px;animation:none;transition:opacity .25s,filter .25s,box-shadow .25s}
+#zonePanel.zfix .zb small{display:block;font-size:10.5px;font-weight:700;opacity:.85;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#zonePanel.zfix .zb:disabled{opacity:.42;filter:grayscale(.85);box-shadow:none!important;background:rgba(255,255,255,.07)!important;color:#cfd3e6!important}
+#zonePanel.zfix .zb.fight:not(:disabled){animation:zglow 1.6s ease-in-out infinite}
+#zonePanel.zfix .zb.boss:not(:disabled){background:linear-gradient(135deg,#c0264f,#5a1036)!important;color:#fff!important;animation:zglowB 1.4s ease-in-out infinite}
+@keyframes zglow{0%,100%{box-shadow:0 0 0 0 rgba(255,210,63,.0)}50%{box-shadow:0 0 14px 3px rgba(255,210,63,.65)}}
+@keyframes zglowB{0%,100%{box-shadow:0 0 0 0 rgba(255,60,110,0)}50%{box-shadow:0 0 16px 4px rgba(255,60,110,.7)}}`;document.head.appendChild(st);})();
+function zpRender(o){const el=$('#zonePanel');if(!el)return;el.classList.remove('zp7');el.classList.add('zfix');
+ el.innerHTML=`<div class="zh"><b class="disp">${o.title}</b>${o.lv?`<span class="small mut lv">${o.lv}</span>`:''}${o.dots||''}</div><div class="zi">${o.info||'&nbsp;'}</div>
+ <div class="zbtns"><button class="btn gold zb fight" id="zfight" ${o.f?'':'disabled'}>${o.fl||'⚔️ Kampf starten'}<small>${o.fs||'&nbsp;'}</small></button>
+ <button class="btn zb boss" id="zboss" ${o.b?'':'disabled'}>${o.bl||'💢 Boss'}<small>${o.bs||'&nbsp;'}</small></button></div>`;
+ if(o.f)$('#zfight').onclick=o.f;if(o.b)$('#zboss').onclick=o.b;}
+const dotsH=(w,boss,bDone)=>`<div class="dots">${Array.from({length:WINS_NEEDED},(_,i)=>`<i class="${i<w?'on':''}"></i>`).join('')}${boss?`<i class="boss ${bDone?'on':''}"></i>`:''}</div>`;
+updateZonePanel=function(){const el=$('#zonePanel');if(!el||!S)return;const z=zoneAt(S.pos.x,S.pos.y),alive=S.team.some(m=>m.hp>0),maxL=Math.max(...S.team.map(m=>m.lvl));
+ const pause=alive?null:{fl:'🍪 Plätzchen-Pause',fs:'Team erschöpft – heilen',f:()=>heal()};
+ /* Spezialraum */
+ const r=MAPID==='world'&&typeof roomAt==='function'?roomAt(S.pos.x,S.pos.y):null;
+ if(r){const ok=roomAccess(r),p=rs(r.id);return zpRender({title:`🚪 ${r.icon} ${r.name}`,lv:`Lv ${roomLv(r)[0]}–${roomLv(r)[1]}`,info:ok?`Siege ${p.wins}/3 · ${p.chest?'Truhe geöffnet':'Truhe verschlossen'}`:`🔒 Nur mit ${needNames(r).replace(/<[^>]+>/g,'')} im Team`,
+  fl:ok?'🚪 Raum betreten':'🔍 Tür ansehen',fs:ok?'Spezialraum':'Zutritt prüfen',f:()=>renderRoom(r.id),bs:'kein Boss hier'});}
+ if(MAPID!=='world'){const I=INT[MAPID];
+  if(z>=0&&ZL()[z].bossOnly){const zz=ZL()[z],st=izSt(MAPID,zz),done=S.bosses[zz.boss];
+   return zpRender({title:`💢 ${zz.icon} ${zz.name}`,lv:`Boss Lv ${st.lv[1]+1}`,info:zz.txt,fs:'hier nur der Boss',...(pause||{}),bl:`💢 ${done?'Revanche':'Boss'}`,bs:BOSSES[zz.boss].name,b:alive?()=>bossIn(st):null});}
+  if(z<0){const bz=intBoss(MAPID),go=gateOpen();return zpRender({title:`${I.icon} ${I.name}`,lv:`Lv ${I.lv[0]+yearAdd()}–${I.lv[1]+yearAdd()}`,info:`${intWins(MAPID)} Siege · Boss-Tor ${go?'offen 🔓':'zu 🔒'} · Geh in einen Bereich`,
+   fs:'erst in einen Bereich gehen',...(pause||{}),bs:go?`Tor offen – nach oben`:`${intWins(MAPID)}/${intFight(MAPID).length*WINS_NEEDED} Siege fürs Tor`});}}
+ if(z<0){const rc=recommended();return zpRender({title:'❄️ Schulgelände',info:rc?`🎯 ${rc.icon} ${rc.name} (Lv ${rc.lv[0]}–${rc.lv[1]}) – folge dem gelben Pfeil`:'🏆 Alle Gebiete geschafft!',fs:'erst in ein Gebiet gehen',...(pause||{}),bs:'kein Boss hier'});}
+ const st=zoneSt(z),w=S.st.wins[st.id]||0,bossOk=st.boss&&w>=WINS_NEEDED;let bs='kein Boss hier';
+ if(st.boss)bs=bossOk?BOSSES[st.boss].name:`nach ${WINS_NEEDED} Siegen (${Math.min(w,WINS_NEEDED)}/${WINS_NEEDED})`;
+ else if(MAPID!=='world')bs=gateOpen()?'Tor offen – nach oben':`${intWins(MAPID)}/${intFight(MAPID).length*WINS_NEEDED} Siege fürs Tor`;
+ zpRender({title:`📍 ${st.icon} ${st.name}`,lv:`<span class="${maxL<st.lv[0]?'warn':''}">Lv ${st.lv[0]}–${st.lv[1]}</span>`,dots:dotsH(Math.min(w,WINS_NEEDED),st.boss,st.boss&&S.bosses[st.boss]),info:st.txt,
+  fs:`${Math.min(w,WINS_NEEDED)}/${WINS_NEEDED} Siege`,f:()=>fightIn(st),...(pause||{}),bl:st.boss&&S.bosses[st.boss]?'💢 Revanche':'💢 Boss',bs,b:alive&&bossOk?()=>bossIn(st):null});
+ if(alive)tip('zone1');};
+showLockInfo=function(id){const I=INT[id];zpRender({title:`🔒 ${I.icon} ${I.name}`,lv:`Lv ${I.lv[0]+yearAdd()}–${I.lv[1]+yearAdd()}`,info:(I.lockTxt||'Noch verschlossen.').replace(/<[^>]+>/g,''),fs:'erst in ein Gebiet gehen',bs:'kein Boss hier'});};
 
 /* ---------- Untere Menüleiste ---------- */
 const NAV=[['map','🗺️','Karte',()=>renderHub()],['team','🎒','Team',()=>renderTeam()],['heal','🍪','Heilen',()=>heal()],['score','🏆','Punkte',()=>renderScore()],['more','☰','Mehr',()=>openSheet()]];
