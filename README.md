@@ -55,6 +55,83 @@ Diese Räume lassen sich nur mit bestimmten Lehrkräften im Team betreten. Nach 
 | 🗳️ SV-Raum | Voß | exklusiver Skill „Großes Planspiel“ |
 | 👑 Rektorat | allen drei | 400 Kreide und der geheime Boss „Stundenplan-Titan“ |
 
+### 🗺️ Große Schulkarte
+Die Karte reicht jetzt nach Osten bis zum Sportplatz und Schulwald und über den Zebrastreifen auf die andere Straßenseite (Schulgarten, Eisteich, Bolzplatz) – insgesamt 16 großzügige Gebiete draußen mit Schulwald, Märkten, Beeten und mehr.
+
+### 🏫 Gebäude von innen
+Sechs Gebäude kann man betreten: Einfach draußen gegen die Tür laufen.
+
+| Gebäude | Level | Boss | Belohnung |
+|---|---|---|---|
+| 🏀 Turnhalle | 11–16 | Zirkeltrainings-Zerberus | Renner da Silva |
+| 🎓 Oberstufe | 13–18 | Der Abi-Drache | Michaelsen |
+| 🔬 MINT-Neubau | 16–21 | KI-Kopiertron 9000 | Jakobi |
+| 📚 Bücherei-Magazin | 18–24 | Der Mahngebühren-Lich | fehlende Lehrkraft |
+| 🔥 Heizungskeller | 21–28 | Die Heizungs-Hydra | fehlende Lehrkraft |
+| 🗳️ SV-Raum (nur mit Voß) | 9–13 | Der Tagesordnungs-Tyrann | Skill „Großes Planspiel“ |
+
+In jedem Gebäude gibt es mehrere Bereiche mit Lehrerwächter, ein Boss-Tor, eine Schatztruhe, eine 📋 Wissens-Tafel und versteckte ✨ goldene Kreide.
+
+### 👀 Patrouillen
+Auf der Karte und in den Gebäuden laufen Gegner Streife. Wer in ihren roten Blickstrahl gerät, muss kämpfen. 👑 Champions sind stärker und bringen dreifachen Bonus.
+
+### 💢 Gebietsbosse & Lehrkräfte erspielen
+Schulhof, Mensa, Klo-Trakt, Imkerei, MINT-Neubau, Oberstufe, Sportplatz, Eisteich und Schulwald haben jetzt eigene Bosse. Nach dem ersten Sieg schließt sich jeweils eine Lehrkraft dem Kollegium an. So lassen sich alle 12 Lehrkräfte erspielen (oder mit Kreide einstellen).
+
+### ⭐ Skill-Ränge
+Jeder Skill hat 5 Ränge. Skill-EP gibt es für jeden Einsatz in gewonnenen Kämpfen. Ist der Balken voll, stellt die Lehrkraft eine Fachfrage. Wer richtig antwortet, wertet den Skill auf (mehr Schaden, Heilung, Trefferchance …).
+
+### 🧠 Quiz
+Alle Fragen (Lehrerwächter, Boss-Schranken, Wissens-Tafeln) kommen aus den Fächern der **Lehrkraft, die das Team gerade anführt**. Über 300 Fragen auf Niveau Klasse 8/9.
+
+### 🧠 Wissensangriff
+Einmal pro Kampf stellt die aktive Lehrkraft eine Fachfrage. Wer richtig antwortet, landet einen kritischen Riesentreffer. Bei einer falschen Antwort ist die Runde verloren. Falsch beantwortete Fragen kommen später häufiger wieder.
+
+### 📅 Tagesaufgaben & 🎁 Adventskalender
+Jeden Tag gibt es drei neue Aufgaben mit Kreide-Belohnung und eine 🔥 Serie. Im Adventskalender (1.–24. Dezember) gibt es Kreide, ein Weihnachtsquiz, Sondergegner und Lernkarten.
+
+### 🤝 Team-Kombos
+Bestimmte Lehrkräfte-Paare geben Boni, z. B. „Bilingual“, „MINT-Power“ oder „Gründungsteam“ (Fraas, Goniwiecha und Voß zusammen).
+
+### ⚔️ Kampfansicht
+Der ganze Kampf passt ohne Scrollen auf den Bildschirm: max. 8 Attacken (4 links, 4 rechts, Amtsaktionen zählen mit). Wer mehr Skills hat, tauscht sie im 🎒 Team aus.
+
+### ⏩ Komfort
+Ein kurzes Tutorial erklärt die ersten Schritte. Mit dem Tempo-Knopf läuft der Kampf doppelt so schnell, ein Tipp auf die Arena überspringt Texte, und bekannte Gegner-Intros werden abgekürzt.
+
+### 🔥 Wissens-Serie & 🃏 Joker
+Richtige Quizantworten in Folge erhöhen den Schaden deiner Attacken (2 = ×1,1 · 4 = ×1,2 · 6 = ×1,3). Eine falsche Antwort beendet die Serie. Der 50:50-Joker streicht zwei falsche Antworten. Neue Joker gibt es für geschaffte Gebiete, Truhen und Lexikon-Meilensteine (max. 5).
+
+### 🎓 Beförderungen & Statuseffekte
+Ab Level 10 (StR), 20 (OStR) und 32 (StD) werden Lehrkräfte befördert: Rahmen, Titel, +4 % Werte und eine neue Amtsaktion. 📝 „Hausaufgaben vergessen“ lässt den Gegner 3 Runden lang 30 % mehr Schaden nehmen, ⏰ „Nachsitzen“ lässt ihn aussetzen, 🔔 „Große Pause“ heilt das ganze Team. Manche Gegner setzen diese Effekte auch gegen dich ein. Alle 5 Runden läutet die Pausenklingel.
+
+### 🎒 Ausrüstung
+Jede Lehrkraft trägt einen Gegenstand: Kaffeetasse, Rotstift, Klassenbuch, Turnschuhe, Geodreieck, Schulschal, Wecker oder Brotdose. Sie stecken in Truhen, bei Bossen, Elite-Gegnern und in der Prüfungswoche – oder im Hausmeister-Kiosk (🎒 Team).
+
+### 📝 Prüfungswoche
+Nach dem Sieg über den Krampus: Wellen mit immer stärkeren Gegnern ohne Heilung dazwischen, jede 5. Welle ein Boss. Die Punkte fließen in den Score-Code.
+
+### 📖 Gegner-Lexikon & 🌙 Tageszeiten
+Jeder besiegte Gegner bekommt einen Lexikon-Eintrag mit Lernkarte. Abends, nachts und am Wochenende tauchen eigene Gegner auf (+25 % Kreide), morgens gibt es einen Frühaufsteher-Bonus.
+
+### 💢 Boss-Wutmodus, 🤝 Team-Angriff & 🛡️ Gegner mit Taktik
+Bei halber Lebensenergie werden Bosse wütend: stärker, schneller, neue Attacke und eigene Musik. Eine Teamleiste füllt sich im Kampf – ist sie voll, greifen zwei Lehrkräfte gemeinsam an. Manche Gegner kontern 🔁 nicht sehr effektive Attacken oder bauen einen Schildwall 🛡️ auf (Mehrfach-Attacken helfen).
+
+### 🧩 Neue Quizformate & ⚡ Blitzantwort
+Beim Wissensangriff gibt es neben Multiple Choice auch Zuordnen und Reihenfolgen. Schnelle richtige Antworten geben +20 % Schaden – langsame werden nicht bestraft.
+
+### 🧹 Nebenaufgaben & 📜 Quellen-Schnitzeljagd
+Hausmeisterei, Mensa-Team und Bücherei-Team brauchen Hilfe beim Suchen. Im Schularchiv wartet jedes Schuljahr ein Geschichtsrätsel: vier Quellen finden, lesen und auswerten (Kieler Matrosenaufstand 1918, Mauerfall 1989, Berliner Luftbrücke 1948/49). Die Quellen sind für das Spiel nachempfunden.
+
+### ⚙️ Schwierigkeit & 🎨 Garderobe
+Entspannt, Normal oder Profi – jederzeit unter ☰ Mehr änderbar (Punkte ×0,8 / ×1 / ×1,25). In der Garderobe gibt es Mützen, Brillen (z. B. Sonnenbrille), Schals und Farben für die Spielfigur. Mützen, Brillen und Schals können auch die Lehrkräfte tragen – sichtbar im Kampf und im Team. Alles nur fürs Aussehen.
+
+### 📖 Rahmengeschichte & ⚔️ Rivale Leo
+Wer hat den Ewigen Winter über die Schule gebracht? Sechs Kapitel mit Zwischenszenen werden durch besiegte Bosse freigeschaltet. Leo Lässig aus der Parallelklasse (eine erfundene Figur) fordert dich mehrmals heraus – und spielt eine überraschende Rolle. Kapitel lassen sich unter ☰ Mehr → Geschichte erneut ansehen.
+
+### 🎮 Minispiele
+Schneeballwurf, Vokabel-Memory (Englisch–Deutsch) und Tablett-Balance in der Mensa. Pro Spiel gibt es täglich in den ersten drei Runden Kreide, Bestwerte zählen immer.
+
 ### 🏅 Erfolge
 22 Erfolge, zum Beispiel „Volles Kollegium“, „Schatzjäger*in“ oder „Ewige*r Schüler*in“. Jeder bringt Kreide und Punkte (☰ Mehr → Erfolge).
 
