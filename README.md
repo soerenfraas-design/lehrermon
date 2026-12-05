@@ -29,12 +29,29 @@ Für Smartphones gemacht. Läuft in jedem aktuellen Browser, auch auf Tablet und
 | ⛄ Schulhof | 1–2 | – |
 | 🍝 Mensa | 2–3 | – |
 | 🚽 Klo-Trakt | 3–4 | – |
-| 📚 Bücherei | 4–5 | Super wütender Fraas |
+| 📚 Bücherei | 4–5 | – |
 | 🐝 Schulimkerei | 5–6 | – |
 | 🔬 MINT-Neubau | 6–7 | – |
-| 🏀 Sporthalle | 7–8 | Super saure Goniwiecha |
+| 🏀 Sporthalle | 7–8 | – |
 | 🎓 Oberstufe | 8–9 | – |
 | 🎄 Wintermarkt | 9–10 | Krampus der Klassenarbeiten |
+
+### ❄️ Akt 2: Der Ewige Winter (Endgame)
+An den Kartenrändern gibt es vier neue Gebiete. Der Weihnachtsmarkt ist von Anfang an offen (Gegner ab Level 26), die anderen öffnen sich nacheinander nach dem jeweiligen Boss. Jedes hat vier Zonen, eine Patrouille, eine Truhe und einen Boss:
+
+| Gebiet | Zugang | Level | Boss |
+|---|---|---|---|
+| 🎄 Großer Weihnachtsmarkt | Stadttor Ost (immer offen) | 26–32 | Nussknacker-General |
+| ⛸️ Eisbahn am Teich | Weg im Süden | 30–38 | Eiskalte Goniwiecha |
+| 🔭 Alte Sternwarte | Pfad im Süden | 34–42 | Frost-Fraas, Chronist des Ewigen Winters |
+| 🏰 Eispalast | Stadttor West | 40–48 | Der Frostkönig |
+
+Goniwiecha und Fraas kommen damit erst spät im Spiel, sind deutlich stärker und belohnen den ersten Sieg mit 1.500 bzw. 1.800 Kreide, Jokern, Ausrüstung und einer exklusiven Kopfbedeckung. Gegen den Frostkönig macht der Wissensangriff 50 % mehr Schaden und lädt sich alle 4 Runden neu auf.
+
+**Balancing:** Level-Aufstiege brauchen mehr EP (vor allem in hohen Leveln), Siege bringen weniger Kreide.
+**Geschichte:** 12 Kapitel mit fünf Rivalenkämpfen gegen Leo. Oben auf der Karte steht immer das aktuelle Ziel (antippen öffnet die Geschichte). Ablauf nach dem Krampus: Weihnachtsmarkt → Eisbahn → Sternwarte → Eispalast.
+**Quiz:** rund 450 feste Fragen plus Fragen-Generatoren (Mathe-Aufgaben, Jahreszahlen, Vokabeln, Hauptstädte, Einheiten …), damit sich kaum etwas wiederholt.
+**Handy:** Karte und „Kampf starten“ passen ohne Scrollen auf den Bildschirm; im Team-Menü wählt man oben die Lehrkraft und sieht dann nur ihre Skills.
 
 ### 📅 Schuljahre (endlos)
 Wer den Krampus besiegt, wird **versetzt** und startet das nächste Schuljahr:

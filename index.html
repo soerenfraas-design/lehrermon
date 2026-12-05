@@ -1074,7 +1074,7 @@ function renderSaves(msg){save();const code=exportSave(),others=profList(true);
  $('#newg').onclick=()=>{save();hsAdd();try{localStorage.removeItem(KEY)}catch(e){}S=null;renderStart();};}
 function migrate(){S.bosses=S.bosses||{};if(S.boss){S.bosses.krampus=true;delete S.boss;}S.st=S.st||{cur:0,wins:{},cleared:[],gates:[]};S.st.gates=S.st.gates||[];S.advent=S.advent||[];S.zones=S.zones||['bus'];if(!S.zones.includes('bus'))S.zones.push('bus');(S.st.cleared||[]).forEach(id=>{if(!S.zones.includes(id))S.zones.push(id);});S.pos=S.pos||{x:8,y:30};S.score=S.score||0;S.stats=S.stats||{};S.id=S.id||Date.now().toString(36);}
 function stats(m){const c=CLASSES[m.cls],L=m.lvl-1;return{maxhp:Math.round(c.hp*(1+.12*L)),atk:Math.round(c.atk*(1+.12*L)),def:Math.round(c.def*(1+.12*L)),spd:Math.round(c.spd*(1+.06*L))};}
-const xpNeed=l=>40+l*30;
+const xpNeed=l=>Math.round(40+l*34+l*l*.6);
 const tot=c=>Object.values(SKILLS).filter(k=>k.cls===c&&(k.unlockable||k.room)).length;
 const hpCol=r=>r>.5?'#2ecc71':r>.2?'#f1c40f':'#ff3b5c';
 function newMonster(cls){const m={cls,lvl:1,xp:0,equip:S.unlocked[cls].slice(0,3)};m.hp=stats(m).maxhp;return m;}
@@ -2508,7 +2508,7 @@ function decoTile(g,c,X,Y,R,I){const sh=()=>{g.fillStyle='rgba(0,0,0,.22)';g.fil
  case'Q':g.fillStyle='rgba(0,0,0,.25)';g.fillRect(X+2,Y+3,TS-1,TS-2);g.fillStyle='#6b4a2a';g.fillRect(X,Y+1,TS,TS-2);g.fillStyle='#1f5a3a';g.fillRect(X+1.5,Y+2.5,TS-3,TS-6);g.fillStyle='#fff';g.font='bold 9px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('?',X+8,Y+7.5);g.fillStyle='#e9edf5';g.fillRect(X+3,Y+12.5,4,1.5);break;}}
 /* ---------- Dynamische Objekte zeichnen ---------- */
 function drawExtra(g,t){const gl=goldList();
- if(MAPID==='world'){Object.entries(INT).forEach(([id,I],i)=>{const [dx,dy]=I.door,X=dx*TS+8,Y=dy*TS+TS,ok=inUnlocked(id),done=S.inDone&&S.inDone[id],by=Math.sin(t/240+i)*1.5;
+ if(MAPID==='world'){Object.entries(INT).forEach(([id,I],i)=>{if(I.sign)return;const [dx,dy]=I.door,X=dx*TS+8,Y=dy*TS+TS,ok=inUnlocked(id),done=S.inDone&&S.inDone[id],by=Math.sin(t/240+i)*1.5;
    const txt=`${ok?'':'🔒 '}${I.icon} ${I.name.replace(' (innen)','')}`;g.font='bold 5.5px Nunito,sans-serif';const w=g.measureText(txt).width+10;g.fillStyle=ok?'rgba(20,90,60,.92)':'rgba(40,30,50,.9)';g.beginPath();g.roundRect(X-w/2,Y-44+by,w,10,5);g.fill();g.strokeStyle=ok?'#7dffb0':'#888';g.lineWidth=.7;g.stroke();
    g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,X,Y-39+by);if(ok){g.fillStyle='#7dffb0';g.beginPath();g.moveTo(X-4,Y-32+by);g.lineTo(X+4,Y-32+by);g.lineTo(X,Y-27+by);g.fill();}
    if(done){g.font='6px sans-serif';g.fillText('✔',X+w/2+4,Y-39+by);}});
@@ -2936,7 +2936,7 @@ const _skm2=skillMv;skillMv=function(id){const m=_skm2(id);if(m.kind==='heal'&&B
 function qTextFor(btn){const qs=btn.closest('.qopts');if(!qs)return null;let el=qs.previousElementSibling;while(el){if(el.tagName==='H3')return el.textContent.trim();const h=el.querySelectorAll('h3');if(h.length)return h[h.length-1].textContent.trim();el=el.previousElementSibling;}return null;}
 document.addEventListener('click',e=>{const b=e.target.closest('.qopt');if(!b||b.dataset.counted)return;setTimeout(()=>{if(!S)return;const qt=qTextFor(b);if(!qt)return;b.dataset.counted=1;const ok=!b.classList.contains('wrong');S.qwrong=S.qwrong||{};
  if(ok){if(S.qwrong[qt]){S.qwrong[qt]--;if(S.qwrong[qt]<=0)delete S.qwrong[qt];}dailyProg('quiz');}else S.qwrong[qt]=Math.min(3,(S.qwrong[qt]||0)+2);},0);});
-const _pq2=pickQ;pickQ=function(subj){const wr=Object.keys(S.qwrong||{});if(wr.length&&Math.random()<.4){const all=subj.flatMap(s=>(QUIZ[s]||[]).map(q=>({s,q:q[0],right:q[1][0],opts:shuffle(q[1])})));const recent=(S.qseen||[]).slice(-4);const c=all.filter(q=>S.qwrong[q.q]&&!recent.includes(q.q));
+const _pq2=pickQ;pickQ=function(subj){const wr=Object.keys(S.qwrong||{});if(wr.length&&Math.random()<.22){const all=subj.flatMap(s=>(QUIZ[s]||[]).map(q=>({s,q:q[0],right:q[1][0],opts:shuffle(q[1])})));const recent=(S.qseen||[]).slice(-15);const c=all.filter(q=>S.qwrong[q.q]&&!recent.includes(q.q));
  if(c.length){const q=c[rint(0,c.length-1)];S.qseen=S.qseen||[];S.qseen.push(q.q);q.again=true;return q;}}return _pq2(subj);};
 /* ---------- Tagesaufgaben ---------- */
 const DQ=[{id:'win',n:[3,5,6],rew:40,t:n=>`Gewinne ${n} Kämpfe`},{id:'patrol',n:[2,3],rew:50,t:n=>`Besiege ${n} Patrouillen`},{id:'quiz',n:[5,8,10],rew:45,t:n=>`Beantworte ${n} Quizfragen richtig`},
@@ -3297,7 +3297,7 @@ const _win6=win;win=async function(){const st=B.station,pw=!!(st&&st.pw),boss=B.
  if(B.su)for(const k in B.su)if(k.startsWith('__'))delete B.su[k];
  await _win6();const lines=[];
  if(name){const t=lexRecord(name);if(t)lines.push(t);}
- if(tod){const k=Math.round((8+lv*4)*(boss?3:1)*.25);S.kreide+=k;S.stats.todWins=(S.stats.todWins||0)+1;lines.push(`${todInfo().night?'🌙':'📅'} Tageszeit-Bonus: +${k} Kreide`);}
+ if(tod){const k=Math.round((5+lv*2.5)*(boss?3:1)*.25);S.kreide+=k;S.stats.todWins=(S.stats.todWins||0)+1;lines.push(`${todInfo().night?'🌙':'📅'} Tageszeit-Bonus: +${k} Kreide`);}
  else if(todInfo().p==='morgen'&&S.early!==todayKey()){S.early=todayKey();S.kreide+=50;lines.push('🌅 Frühaufsteher-Bonus: +50 Kreide');}
  if(boss&&!pw){S.bossItem=S.bossItem||{};if(!S.bossItem[boss.id]){S.bossItem[boss.id]=1;lines.push(itemLine(giveItem()));}else if(Math.random()<.2)lines.push(itemLine(giveItem()));}
  else if(!pw&&(el&&Math.random()<.12||pat&&pat.champ&&Math.random()<.35))lines.push(itemLine(giveItem()));
@@ -3783,10 +3783,10 @@ function storyCheck(){if(!S||S.storyOff)return false;S.story=S.story||0;if(docum
 const RIVAL_FOES=[['Leos Schneewächter','⛄','Schneeballschlacht-Golem','hue-rotate(160deg) saturate(1.6) drop-shadow(0 0 6px #4ad6ff)'],['Leos Frost-Kopierer','🖨️','Kopierer mit Papierstau','hue-rotate(180deg) brightness(1.1) drop-shadow(0 0 8px #4ad6ff)'],
  ['Leos Eis-Phantom','👻','Abi-Stress-Phantom','hue-rotate(170deg) saturate(1.8) drop-shadow(0 0 10px #8ef)'],['Leos Turbo-Turnbeutel','🎒','Vergessener Sportbeutel','hue-rotate(200deg) saturate(1.5) drop-shadow(0 0 8px #4ad6ff)']];
 function rivalFight(n){const avg=Math.round(S.team.reduce((a,m)=>a+m.lvl,0)/S.team.length),f=RIVAL_FOES[(n-1)%RIVAL_FOES.length],b=ENB[f[2]];if(!b)return;
- const def=rollEnemy({...b,name:f[0],icon:f[1],filt:f[3],intro:`⚔️ Leo Lässig schickt ${f[0]} in den Kampf (Lv {l})!`},1);startBattle({def,lvl:avg+1+Math.min(n,4),station:{id:['hof','mensa','ober','sport'][(n-1)%4],name:`Rivalenkampf ${n}`,icon:'⚔️',lv:[avg,avg],en:[],free:true,rival:n}});}
+ const def=rollEnemy({...b,name:f[0],icon:f[1],filt:f[3],intro:`⚔️ Leo Lässig schickt ${f[0]} in den Kampf (Lv {l})!`},1);startBattle({def,lvl:avg+1+Math.min(n,7),station:{id:['hof','mensa','ober','sport'][(n-1)%4],name:`Rivalenkampf ${n}`,icon:'⚔️',lv:[avg,avg],en:[],free:true,rival:n}});}
 const RV_WIN=[['leo','Pff. Anfängerglück. Das nächste Mal mach ich euch fertig!'],['leo','Schon wieder?! Okay … ihr seid gar nicht so schlecht.'],['leo','… Respekt. Wenn jemand den Krampus schafft, dann ihr.'],['leo','Revanche verloren. Aber nächstes Schuljahr! Versprochen!']];
 const _win8=win;win=async function(){const rv=B&&B.station&&B.station.rival;await _win8();if(!rv)return;S.rv=S.rv||{w:0};S.rv.w++;S.rv.pend=0;S.rv.lastY=S.year||1;const k=150+100*Math.min(rv,4);S.kreide+=k;addScore(800);const it=giveItem();save();
- addResultLines([`⚔️ Leo besiegt! +${k} Kreide · +800 Punkte`,itemLine(it)]);setTimeout(()=>{if(!document.querySelector('.scene6'))playScene({t:'Rivale',n:'Leo Lässig',l:[RV_WIN[Math.min(rv,4)-1]]});},1200);};
+ addResultLines([`⚔️ Leo besiegt! +${k} Kreide · +800 Punkte`,itemLine(it)]);setTimeout(()=>{if(!document.querySelector('.scene6'))playScene({t:'Rivale',n:'Leo Lässig',l:[RV_WIN[Math.min(rv,RV_WIN.length)-1]]});},1200);};
 const _lose8=lose;lose=async function(){const rv=B&&B.station&&B.station.rival;await _lose8();if(rv)setTimeout(()=>playScene({t:'Rivale',n:'Leo Lässig',l:[['leo','Ha! Wusste ich’s doch. Komm wieder, wenn du stärker bist – ich warte!']]}),900);};
 const _rb8=renderBattle;renderBattle=function(){_rb8();if(B&&B.station&&B.station.rival){const a=document.querySelector('.arena');if(a)a.insertAdjacentHTML('beforeend',`<div class="rivpic" title="Leo Lässig">${LEO_SVG}</div>`);}};
 function rivalPending(){S.rv=S.rv||{w:0};if(S.rv.pend)return S.rv.pend;if(S.story>=STORY.length&&(S.year||1)>(S.rv.lastY||1))return S.rv.w+1;return 0;}
@@ -3877,6 +3877,517 @@ const _mig8=migrate;migrate=function(){_mig8();S.rv=S.rv||{w:0};if(S.story==null
 ACH.push(['story','📖','Ende gut, alles gut','Erlebe die ganze Geschichte bis zum Epilog',()=>!!S.stats.story,500],
  ['rival3','⚔️','Erzrivale','Besiege Leo Lässig dreimal',()=>(S.rv&&S.rv.w||0)>=3,500],
  ['mgall','🎮','Pausenprofi','Spiele jedes Minispiel mindestens einmal',()=>['snow','memo','bal'].every(k=>(S.stats['mg_'+k]||0)>0),200]);
+/* ================= FEATURES 7: Akt 2 · Weihnachtsmarkt, Eisbahn, Sternwarte, Eispalast · neue Bosse · längere Geschichte ================= */
+const IROWS3={"wmarkt": ["##############################", "#,,,,,,,,,,,,,,,,,,,,,,,,,,,,#", "#,X,,,,,,,,,,,,,,,,,,,,,,,,X,#", "#,,,,,,,,,,,,,,,,,,,,,,,,,,*,#", "#,,,,,,,,,,,,,,,,,,,,,,,,,,,,#", "##############G###############", "#WW.WW.WW.WW....WW.WW.WW.WW.W#", "#............................#", "#.Y..........Q............Y..#", "#............................#", "#WW.WW.WW.WW....WW.WW.WW.WW.W#", "#............................#", "#..XX.........C.........XX...#", "#............................#", "#.WW.WW.....Y....Y.....WW.WW.#", "#............................#", "#..*......X........X.........#", "#............................#", "#.Y.WW.WW.............WW.WW..#", "#............................#", "#............................#", "##############E###############"], "eisbahn": ["##############################", "#MMMMMMMMMMMMMMMMMMMMMMMMMMMM#", "#MMMMMMMMMMMMMMMMMMMMMMMMMMMM#", "#MMMMMMMMMMMMMMMMMMMMMMMMM*MM#", "#MMMMMMMMMMMMMMMMMMMMMMMMMMMM#", "##############G###############", "#,,,,,,,,,,,,,..,,,,,,,,,,,,,#", "#,,,,,,,,,,,,,..,,,,,,,,,,,,,#", "#,,,,I,,,,,,,,..,,,,,,,,I,,,,#", "#,,,,,,,,,,,,,..,,,,,,,,,,,,,#", "#,,,,,,,,,,,,,..,,,,,,,,,,,,,#", "#............................#", "#bbb.bbb.....Q....C...bbb.bbb#", "#............................#", "#.Y......I.........I.......Y.#", "#............................#", "#..X.......*.................#", "#............................#", "#.bbb..Y....X......X....Y.bb.#", "#............................#", "#............................#", "##############E###############"], "sternwarte": ["##############################", "#,,,,,,,,,,,,,,,,,,,,,,,,,,,,#", "#,,N,,,,,,,,,,,,,,,,,,,,,,N,,#", "#,,,,,,,,,,,,,U,,,,,,,,,,,*,,#", "#,,,,,,,,,,,,,,,,,,,,,,,,,,,,#", "##############G###############", "#U...U...U...#..#....N....N..#", "#............#..#............#", "#..U...U.....#..#.....Q......#", "#............#..#............#", "#U...U...U......#....N....N..#", "#............................#", "#............................#", "#BBBBBB.BBBB.....C...LLLL.LLL#", "#............#..#............#", "#.*..........#..#............#", "#............#..#....U...U...#", "#.BBBB.BBBB..#..#............#", "#............#..#..U...U.....#", "#...............#............#", "#............................#", "##############E###############"], "palast": ["##############################", "#MMMMMMMMMMMMMMMMMMMMMMMMMMMM#", "#MMJMMMMMMMMMMAMMMMMMMMMMJMMM#", "#MMMMMMMMMMMMMMMMMMMMMMMMMM*M#", "#MMMMMMMMMMMMMMMMMMMMMMMMMMMM#", "##############G###############", "#,,,,,,,,,,,,,..,,,,,,,,,,,,,#", "#,J,,,,,J,,,,,..,,,,J,,,,,J,,#", "#,,,,,,,,,,,,,..,,,,,,,,,,,,,#", "#,,,,J,,,,,,,,..,,,,,,,J,,,,,#", "#,,,,,,,,,,,,,..,,,,,,,,,,,,,#", "#............................#", "#..I...I....Q......C...I...I.#", "#............................#", "#.A..........................#", "#.....J......*.......J.......#", "#............................#", "#..I...I..............I...I..#", "#............................#", "#.A......................A...#", "#............................#", "##############E###############"]};
+
+/* ---------- Fraas & Goniwiecha kommen erst später ---------- */
+['buch','sport'].forEach(id=>{const st=STATIONS.find(s=>s.id===id);if(st)delete st.boss;});
+
+/* ---------- Neue Gegner (Akt 2) ---------- */
+const NEWFOES=[
+ ['Glühbirnen-Wichtel','💡','Lichterketten-Knoten','hue-rotate(40deg) saturate(1.8) drop-shadow(0 0 6px #ffd23f)'],
+ ['Lebkuchen-Ritter','🍪','Plätzchen-Krümler','sepia(.7) saturate(1.6) hue-rotate(-10deg)'],
+ ['Zuckerwatten-Zyklon','🍭','Lametta-Wirrwarr','hue-rotate(280deg) saturate(1.5) brightness(1.1)'],
+ ['Karussell-Kobold','🎠','Wunschzettel-Gremlin','hue-rotate(120deg) saturate(1.6)'],
+ ['Kinderpunsch-Kessel','🍵','Kaffeeautomat-Koloss','hue-rotate(320deg) saturate(1.8)'],
+ ['Geschenke-Mimic','🎁','Geschenkpapier-Chaos','hue-rotate(20deg) saturate(2) drop-shadow(0 0 6px #ffd23f)'],
+ ['Schlittschuh-Schlitzer','⛸️','Hallenschuh-Quietscher','hue-rotate(180deg) saturate(1.4) drop-shadow(0 0 6px #8ef)'],
+ ['Eisstock-Eber','🥌','Wilder Turnbock','hue-rotate(170deg) saturate(1.2) brightness(1.15)'],
+ ['Pinguin-Polterer','🐧','Schneeball-Golem','grayscale(.6) brightness(.75) contrast(1.3)'],
+ ['Frostbeulen-Biest','🧊','Medizinball-Brocken','hue-rotate(190deg) saturate(1.5) drop-shadow(0 0 8px #4ad6ff)'],
+ ['Kometen-Kobold','☄️','Formel-Phantom','hue-rotate(30deg) saturate(2) drop-shadow(0 0 10px #ff9a3d)'],
+ ['Sternbild-Spuk','✨','Lesezeichen-Fledermaus','hue-rotate(200deg) saturate(1.6) drop-shadow(0 0 10px #9ab8ff)'],
+ ['Teleskop-Titan','🔭','Kopierer mit Papierstau','hue-rotate(250deg) saturate(1.4) brightness(.9)'],
+ ['Mondphasen-Mumie','🌙','Mahnzettel-Mumie','hue-rotate(210deg) brightness(.85) drop-shadow(0 0 8px #cfe0ff)'],
+ ['Eiskristall-Golem','💎','Schneeball-Golem','hue-rotate(185deg) saturate(2) drop-shadow(0 0 10px #8ef)'],
+ ['Frostspiegel','🪞','Beamer-Blender','hue-rotate(170deg) saturate(1.3) brightness(1.2) drop-shadow(0 0 8px #bff)'],
+ ['Schneeflocken-Schwarm','❄️','Aufgescheuchter Bienenschwarm','grayscale(1) brightness(1.6) drop-shadow(0 0 6px #8ef)'],
+ ['Zeugnis-Gespenst','📜','Ferien-Hausaufgaben-Geist','hue-rotate(180deg) saturate(1.4) drop-shadow(0 0 10px #4ad6ff)'],
+ ['Eis-Wächter','🛡️','Kasten-Koloss','hue-rotate(190deg) saturate(1.3) brightness(1.1) drop-shadow(0 0 8px #8ef)']];
+NEWFOES.forEach(([name,icon,base,filt])=>{const b=ENB[base]||ENB['Schneeball-Golem'];if(!b||ENB[name])return;const d={...b,name,icon,filt,intro:`${icon} ${name} (Lv {l}) stellt sich dir in den Weg!`};d.moves=[...b.moves];ENB[name]=d;EN.push(d);});
+
+/* ---------- Neue Bosse ---------- */
+Object.assign(EMOVES,{
+ nk_marsch:{name:'Zinnsoldaten-Marsch',kind:'multi',power:24,min:3,max:5,cd:2,type:'gesellschaft'},nk_knack:{name:'Nussknacker-Biss',kind:'dmg',power:115,cd:2,type:'self'},
+ nk_parade:{name:'Große Parade',kind:'buff',stat:'atk',stages:2,cd:4,type:'self'},nk_salut:{name:'Kanonensalut',kind:'stun',power:70,chance:45,cd:4,type:'self'},
+ g2_sprint:{name:'Eis-Intervalltraining',kind:'multi',power:24,min:4,max:6,cd:2,type:'wissenschaft'},g2_pfiff:{name:'Eiskalter Pfiff',kind:'nachsitzen',power:70,cd:4,type:'self'},
+ g2_klausur:{name:'Unangekündigte Mathe-Klausur',kind:'dmg',power:135,cd:3,type:'wissenschaft'},g2_eistee:{name:'Zitronen-Eistee',kind:'heal',pct:16,cd:4,type:'self'},
+ g2_kalt:{name:'Kälteschock',kind:'hausi',power:60,turns:3,cd:4,type:'self'},
+ f2_voc:{name:'Vokabel-Blizzard',kind:'multi',power:20,min:4,max:6,cd:2,type:'sprache'},f2_epoche:{name:'Epochen-Lawine',kind:'dmg',power:115,cd:3,type:'gesellschaft'},
+ f2_nachsitz:{name:'Nachsitzen bis Silvester!',kind:'nachsitzen',power:70,cd:4,type:'self'},f2_tee:{name:'Frost-Tee',kind:'heal',pct:18,cd:4,type:'self'},
+ f2_fluch:{name:'Fluch der Fußnoten',kind:'drain',power:80,ratio:50,cd:3,type:'self'},
+ fk_sturm:{name:'Ewiger Schneesturm',kind:'multi',power:20,min:4,max:6,cd:2,type:'self'},fk_frost:{name:'Gefrierpunkt',kind:'percent',pct:28,cd:4,type:'self'},
+ fk_zeugnis:{name:'Eingefrorenes Zeugnis',kind:'dmg',power:130,cd:3,type:'neutral'},fk_eis:{name:'Eispanzer',kind:'shield',pct:22,cd:5,type:'self'},
+ fk_kalt:{name:'Vergessens-Frost',kind:'hausi',power:70,turns:3,cd:4,type:'self'}});
+Object.assign(FXH,{nk_marsch:{g:['🪖','⚔️'],c:'#d62839',size:24},g2_sprint:{g:['🧊','🏃','❄️'],c:'#8ef',size:24},f2_voc:{g:['❄️','📖','🔤'],c:'#8ef',size:24},fk_sturm:{g:['❄️','🌨️','💠'],c:'#bff',size:28}});
+Object.assign(ART,{
+ nussknacker:()=>`${SH}${G2('nkB','#d62839','#7a0a1a')}${G2('nkH','#1a1a40','#000')}
+  <rect x="70" y="120" width="26" height="62" rx="6" fill="#1a1a40"/><rect x="104" y="120" width="26" height="62" rx="6" fill="#1a1a40"/><rect x="64" y="172" width="34" height="14" rx="5" fill="#111"/><rect x="102" y="172" width="34" height="14" rx="5" fill="#111"/>
+  <rect x="58" y="78" width="84" height="56" rx="12" fill="url(#nkB)" stroke="#5a0010" stroke-width="3"/><path d="M60 92 H140 M60 108 H140" stroke="#ffd23f" stroke-width="4"/><circle cx="100" cy="98" r="4" fill="#ffd23f"/><circle cx="100" cy="116" r="4" fill="#ffd23f"/>
+  <rect x="34" y="84" width="22" height="46" rx="9" fill="#b8142e"/><rect x="144" y="84" width="22" height="46" rx="9" fill="#b8142e"/><rect x="148" y="40" width="6" height="96" fill="#c0c8d8" transform="rotate(12 151 88)"/>
+  <rect x="66" y="40" width="68" height="46" rx="10" fill="#f6d2a8"/><rect x="66" y="64" width="68" height="22" fill="#fff"/><path d="M66 70 Q100 100 134 70 V86 H66Z" fill="#fff"/>
+  <rect x="62" y="6" width="76" height="38" rx="6" fill="url(#nkH)"/><rect x="62" y="36" width="76" height="8" fill="#ffd23f"/><path d="M100 4 l6 10 h-12z" fill="#ffd23f"/>
+  ${EYE(86,54,7)}${EYE(114,54,7)}${BROWS(86,114,46,10)}<rect x="88" y="72" width="24" height="10" rx="2" fill="#3a0d14"/><path d="M90 72 v4 M95 72 v4 M100 72 v4 M105 72 v4 M110 72 v4" stroke="#fff" stroke-width="2"/>`,
+ frostkoenig:()=>`${SH}${BLUR}${RG('fkB','#e8fbff','#3a8ad6')}${G2('fkM','#2a62b8','#0b1e4a')}${GLOW(100,100,80,'#8ef',.45)}
+  <path d="M30 186 C34 120 60 84 100 84 C140 84 166 120 170 186Z" fill="url(#fkM)" stroke="#bff" stroke-width="2"/><path d="M100 90 L86 186 M100 90 L114 186" stroke="#bff" stroke-width="2" opacity=".6"/>
+  <path d="M40 150 l-14 -20 l18 6z M160 150 l14 -20 l-18 6z" fill="#bff"/>
+  <ellipse cx="100" cy="72" rx="40" ry="44" fill="url(#fkB)" stroke="#fff" stroke-width="2"/>
+  <path d="M62 40 L70 6 L82 30 L92 0 L100 26 L108 0 L118 30 L130 6 L138 40Z" fill="#cfefff" stroke="#fff" stroke-width="2"/><circle cx="100" cy="24" r="5" fill="#4ad6ff"/><circle cx="78" cy="30" r="3" fill="#4ad6ff"/><circle cx="122" cy="30" r="3" fill="#4ad6ff"/>
+  <ellipse cx="84" cy="70" rx="9" ry="6" fill="#0b1e4a"/><ellipse cx="116" cy="70" rx="9" ry="6" fill="#0b1e4a"/><circle cx="86" cy="69" r="3" fill="#4ad6ff"/><circle cx="118" cy="69" r="3" fill="#4ad6ff"/>
+  <path d="M72 58 L94 64 M128 58 L106 64" stroke="#0b1e4a" stroke-width="4" stroke-linecap="round"/><path d="M82 94 Q100 104 118 94" stroke="#0b1e4a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <path d="M70 100 C76 128 124 128 130 100 C120 120 80 120 70 100Z" fill="#fff" opacity=".9"/>
+  <g fill="#fff" opacity=".85"><text x="22" y="60" font-size="16">❄</text><text x="166" y="70" font-size="14">❄</text><text x="30" y="110" font-size="10">✦</text><text x="160" y="118" font-size="12">❄</text></g>`});
+NB('nussknacker','Nussknacker-General','🪖','gesellschaft','#b8142e',['nk_marsch','nk_knack','nk_parade','nk_salut'],2.7,'🪖 Der Nussknacker-General (Lv {l}) lässt die Zinnsoldaten antreten!','Der General verriegelt das Markttor!','🪖 Der General zerbricht in Zinnsoldaten. Unter ihm liegt eine glitzernde Spiegelscherbe …');
+NB('frostkoenig','Der Frostkönig','👑','neutral','#3a8ad6',['fk_sturm','fk_frost','fk_zeugnis','fk_eis','fk_kalt'],2.7,'👑 Der Frostkönig (Lv {l}) erhebt sich vom Eisthron: „Euer Wissen wird für immer einfrieren!“','Aus dem Thronsaal gibt es kein Entkommen!','👑 Der Frostkönig zerfällt zu glitzerndem Schnee. Der Ewige Winter ist gebrochen!');
+BOSSES.goni2={id:'goni2',cimg:'goniwicha',name:'Eiskalte Goniwiecha',icon:'🧊',type:'wissenschaft',color:'#7fd6ff',moves:['g2_sprint','g2_pfiff','g2_klausur','g2_eistee','g2_kalt'],boss:true,hpMul:3.3,
+ intro:'🧊 Die Eiskalte Goniwiecha (Lv {l}) – ein Spiegelbild aus Eis! Kein Lächeln, keine Gnade.',noflee:'Auf dem Eis rutscht jeder Fluchtversuch weg!',winTxt:'🧊 Das Eis-Spiegelbild zerspringt in tausend Splitter!'};
+BOSSES.fraas2={id:'fraas2',cimg:'fraas',name:'Frost-Fraas, Chronist des Ewigen Winters',icon:'❄️',type:'sprache',color:'#4ad6ff',moves:['f2_voc','f2_epoche','f2_nachsitz','f2_tee','f2_fluch'],boss:true,hpMul:2.6,
+ intro:'❄️ Frost-Fraas (Lv {l}) blättert in einem Buch aus Eis: „History will freeze you!“',noflee:'Frost-Fraas versiegelt die Kuppel. Keine Flucht!',winTxt:'❄️ Frost-Fraas zerschmilzt – zurück bleibt nur ein nasses Vokabelheft.'};
+BOSS_SUBJ.goni2=['Mathe','Biologie','Sport'];BOSS_SUBJ.fraas2=['Englisch','Geschichte'];
+const _f7bsv7=bossSVG;bossSVG=function(e){if(!e.cimg)return _f7bsv7(e);const c=CHARIMG[e.cimg],x=c.hx,t=c.top;
+ const ex=`<g fill="#bff" opacity=".9"><path d="M${x-26} ${t+2} L${x-18} ${t-22} L${x-8} ${t-4} L${x} ${t-28} L${x+8} ${t-4} L${x+18} ${t-22} L${x+26} ${t+2}Z" stroke="#fff" stroke-width="2"/></g><text x="${x-46}" y="${t+50}" font-size="20">❄</text><text x="${x+30}" y="${t+70}" font-size="16">❄</text>`;
+ return charHTML(e.cimg,'hue-rotate(170deg) saturate(1.5) brightness(1.08) drop-shadow(0 0 8px #8ef) drop-shadow(0 0 18px #4ad6ff)',ex);};
+const _f7cd7=calcDmg;calcDmg=function(u,t,power,type){const r=_f7cd7(u,t,power,type);if(B&&t===B.enemy&&B.enemy.id==='frostkoenig'&&B.critNext){r.v=Math.round(r.v*1.5);}return r;};
+const _f7tn7=turn;turn=async function(a){await _f7tn7(a);if(B&&!B.over&&B.enemy.id==='frostkoenig'&&B.waUsed&&(B.rnd||0)%4===0){B.waUsed=false;renderActions();}};
+
+/* ---------- Neue Gebiete ---------- */
+Object.assign(INT,{
+ wmarkt:{name:'Großer Weihnachtsmarkt',icon:'🎄',door:[107,46],exitPos:{x:107,y:47},sign:'Stadttor Ost',spawn:{x:14,y:20},rows:IROWS3.wmarkt,lv:[26,32],recruit:null,
+  theme:{floor:'cobble',alt:'snowf',wall:'#2a5a3a',top:'#eef4fb'},unlock:()=>true,dyn:1,lockTxt:'',
+  zones:[Z('wm_bud','Budengasse','🛖',[[1,6,13,10]],[26,27],['Glühbirnen-Wichtel','Geschenke-Mimic','Lebkuchen-Ritter'],'Buden voller Kugeln, Kerzen und Kitsch – und irgendwas blinkt zu hektisch.','sc_markt'),
+   Z('wm_lebk','Lebkuchengasse','🍪',[[16,6,28,10]],[27,28],['Lebkuchen-Ritter','Zuckerwatten-Zyklon','Glühbirnen-Wichtel'],'Es duftet nach Zimt. Die Lebkuchenherzen haben Fäuste.','sc_markt'),
+   Z('wm_kar','Karussellplatz','🎠',[[1,12,13,19]],[28,30],['Karussell-Kobold','Zuckerwatten-Zyklon','Geschenke-Mimic'],'Das Karussell dreht sich – ganz ohne Strom.','sc_markt'),
+   Z('wm_punsch','Kinderpunsch-Hütte','🍵',[[16,12,28,19]],[29,31],['Kinderpunsch-Kessel','Geschenke-Mimic','Karussell-Kobold'],'Heißer Kinderpunsch – und ein Kessel, der zurückblubbert.','sc_markt'),
+   Z('wm_boss','Marktbühne','🎺',[[1,1,28,4]],[32,32],[],'Auf der Bühne steht ein riesiger Nussknacker in Paradeuniform.','sc_markt',{bossOnly:true,boss:'nussknacker'})]},
+ eisbahn:{name:'Eisbahn am Teich',icon:'⛸️',door:[34,74],exitPos:{x:34,y:73},sign:'Weg zur Eisbahn',spawn:{x:14,y:20},rows:IROWS3.eisbahn,lv:[30,38],recruit:null,
+  theme:{floor:'snowf',alt:'ice',wall:'#3a6a9a',top:'#eef4fb'},unlock:()=>!!(S.inDone&&S.inDone.wmarkt),lockTxt:'Erst den Nussknacker-General auf dem Weihnachtsmarkt besiegen.',
+  zones:[Z('eb_rink','Große Eisfläche','⛸️',[[1,6,13,10]],[30,31],['Schlittschuh-Schlitzer','Pinguin-Polterer','Eiszapfen-Igel'],'Spiegelglattes Eis. Wer hier stürzt, rutscht bis zum Rand.','sc_eis'),
+   Z('eb_stock','Eisstockbahn','🥌',[[16,6,28,10]],[31,33],['Eisstock-Eber','Schlittschuh-Schlitzer','Frostbeulen-Biest'],'Die Eisstöcke gleiten von selbst – direkt auf dich zu.','sc_eis'),
+   Z('eb_verleih','Schlittschuhverleih','🛼',[[1,12,13,19]],[32,34],['Pinguin-Polterer','Frostbeulen-Biest','Schlittschuh-Schlitzer'],'Hunderte Schlittschuhe in allen Größen – manche klappern mit den Kufen.','sc_eis'),
+   Z('eb_huette','Wärmehütte','🔥',[[16,12,28,19]],[33,36],['Frostbeulen-Biest','Eisstock-Eber','Kinderpunsch-Kessel'],'Hier sollte es warm sein. Sollte.','sc_eis'),
+   Z('eb_boss','Eisarena','🧊',[[1,1,28,4]],[38,38],[],'Mitten auf dem Eis steht jemand mit Trillerpfeife. Aus Eis.','sc_eis',{bossOnly:true,boss:'goni2'})]},
+ sternwarte:{name:'Alte Sternwarte',icon:'🔭',door:[85,74],exitPos:{x:85,y:73},sign:'Pfad zur Sternwarte',spawn:{x:14,y:20},rows:IROWS3.sternwarte,lv:[34,42],recruit:null,
+  theme:{floor:'stars',alt:'starcarpet',wall:'#2a2a5a',top:'#141438'},unlock:()=>!!(S.inDone&&S.inDone.eisbahn),lockTxt:'Erst die Eiskalte Goniwiecha auf der Eisbahn besiegen.',
+  zones:[Z('sw_tele','Teleskopsaal','🔭',[[1,6,13,10]],[34,35],['Teleskop-Titan','Kometen-Kobold','Sternbild-Spuk'],'Zwölf Teleskope – alle zeigen auf denselben eisigen Stern.','sc_stern'),
+   Z('sw_plan','Planetarium','🪐',[[17,6,28,10]],[35,37],['Sternbild-Spuk','Kometen-Kobold','Mondphasen-Mumie'],'Unter der Kuppel kreisen Planeten – einer davon ist sehr kalt.','sc_stern'),
+   Z('sw_karten','Sternkarten-Archiv','🗺️',[[1,12,13,20]],[36,38],['Mondphasen-Mumie','Staubiger Foliant','Teleskop-Titan'],'Uralte Himmelskarten. Auf einer ist ein Thron eingezeichnet.','sc_stern'),
+   Z('sw_dach','Dachterrasse','🌌',[[17,12,28,20]],[37,40],['Kometen-Kobold','Sternbild-Spuk','Frostspiegel'],'Eiskalter Wind und ein Himmel voller Sterne.','sc_stern'),
+   Z('sw_boss','Große Kuppel','❄️',[[1,1,28,4]],[42,42],[],'Unter der Kuppel blättert jemand in einem Buch aus Eis. Er sieht aus wie … Fraas?','sc_stern',{bossOnly:true,boss:'fraas2'})]},
+ palast:{name:'Eispalast',icon:'🏰',door:[0,46],exitPos:{x:1,y:47},sign:'Stadttor West',spawn:{x:14,y:20},rows:IROWS3.palast,lv:[40,48],recruit:null,
+  theme:{floor:'crystal',alt:'ice',wall:'#5a9ad6',top:'#e8fbff'},unlock:()=>!!(S.inDone&&S.inDone.sternwarte),lockTxt:'Erst Frost-Fraas in der Alten Sternwarte besiegen.',
+  zones:[Z('ep_halle','Kristallhalle','💎',[[1,6,13,10]],[40,42],['Eiskristall-Golem','Frostspiegel','Schneeflocken-Schwarm'],'Wände aus Eis, die jede Bewegung spiegeln.','sc_palast'),
+   Z('ep_spiegel','Spiegelsaal','🪞',[[16,6,28,10]],[41,43],['Frostspiegel','Zeugnis-Gespenst','Eiskristall-Golem'],'Hundert Spiegelbilder – manche bewegen sich nicht mit.','sc_palast'),
+   Z('ep_garten','Frostgarten','❄️',[[1,12,13,20]],[42,44],['Schneeflocken-Schwarm','Eis-Wächter','Zeugnis-Gespenst'],'Blumen aus Eis. Sie klirren, wenn man vorbeigeht.','sc_palast'),
+   Z('ep_vorhof','Thron-Vorhof','🛡️',[[15,12,28,20]],[44,46],['Eis-Wächter','Eiskristall-Golem','Zeugnis-Gespenst'],'Die Wachen des Frostkönigs stehen still. Zu still.','sc_palast'),
+   Z('ep_boss','Thronsaal','👑',[[1,1,28,4]],[48,48],[],'Auf einem Thron aus Eis sitzt der Frostkönig. Die Luft gefriert.','sc_palast',{bossOnly:true,boss:'frostkoenig'})]}});
+PATROLS.wmarkt=[PP('wmp1','Geschenke-Mimic',[[2,11],[27,11]],{lv:[29,30],area:'Marktgasse',scene:'sc_markt'})];
+PATROLS.eisbahn=[PP('ebp1','Pinguin-Polterer',[[2,11],[27,11]],{lv:[33,34],area:'Eisbahn',scene:'sc_eis',spd:1.3})];
+PATROLS.sternwarte=[PP('swp1','Kometen-Kobold',[[2,11],[27,11]],{lv:[37,38],area:'Sternwarte',scene:'sc_stern'})];
+PATROLS.palast=[PP('epp1','Eis-Wächter',[[2,11],[27,11]],{lv:[43,44],area:'Eispalast',scene:'sc_palast',spd:1.2}),PP('epp2','Frostspiegel',[[2,18],[27,18]],{lv:[44,45],area:'Eispalast',scene:'sc_palast'})];
+const _f7leave7=leaveInt;leaveInt=function(){const I=INT[MAPID];if(I&&I.exitPos){S.map='world';S.pos={...I.exitPos};MV.held=null;MV.path=[];sfx('zone');save();renderHub();toast('❄️ Zurück auf dem Schulgelände');return;}_f7leave7();};
+const _f7enter7=enterInt;enterInt=function(id){S.seenMap=S.seenMap||{};S.seenMap[id]=1;_f7enter7(id);};
+/* Schauplätze im Kampf */
+Object.assign(SCENES,{
+ sc_markt:()=>`<defs><linearGradient id="smk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a40"/><stop offset="1" stop-color="#3a2a6a"/></linearGradient></defs><rect width="320" height="200" fill="url(#smk)"/>
+  ${[20,70,120,170,220,270].map((x,i)=>`<g><rect x="${x}" y="78" width="44" height="52" fill="${['#8a4a1a','#7a3a1a','#9a5a2a'][i%3]}"/><path d="M${x-6} 82 L${x+22} 58 L${x+50} 82Z" fill="${['#d62839','#1f8a4c','#d62839'][i%3]}"/><path d="M${x-6} 82 L${x+50} 82" stroke="#fff" stroke-width="3"/><rect x="${x+6}" y="92" width="32" height="16" fill="#ffd27a"/></g>`).join('')}
+  ${Array.from({length:22},(_,i)=>`<circle cx="${i*15+6}" cy="${40+Math.sin(i)*6}" r="3" fill="${['#ffd23f','#ff4d6d','#7dffb0','#4ad6ff'][i%4]}"/>`).join('')}<path d="M0 40 Q80 52 160 40 T320 40" stroke="#333" fill="none"/>
+  <rect y="130" width="320" height="70" fill="#d8e4f2"/><path d="M150 130 L160 20 L170 130Z" fill="#1f6a3a"/><path d="M140 130 L160 50 L180 130Z" fill="#1f8a4c"/><text x="160" y="24" font-size="16" text-anchor="middle">⭐</text>`,
+ sc_eis:()=>`<defs><linearGradient id="sei" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb8e8"/><stop offset="1" stop-color="#cfe8ff"/></linearGradient><linearGradient id="seg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8f8ff"/><stop offset="1" stop-color="#9ad0f0"/></linearGradient></defs>
+  <rect width="320" height="200" fill="url(#sei)"/><path d="M0 110 Q60 80 120 104 T240 96 T320 104 V200 H0Z" fill="#eef6fc"/><ellipse cx="160" cy="160" rx="170" ry="44" fill="url(#seg)"/>
+  ${[40,110,200,270].map(x=>`<path d="M${x} 104 L${x+12} 70 L${x+24} 104Z" fill="#2a6a4a"/><path d="M${x+4} 92 L${x+12} 68 L${x+20} 92Z" fill="#fff" opacity=".7"/>`).join('')}<path d="M40 150 q60 -10 120 4 M120 176 q60 -8 140 2" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/>`,
+ sc_stern:()=>`<defs><radialGradient id="sst" cx=".5" cy=".2" r=".9"><stop offset="0" stop-color="#2a2a7a"/><stop offset="1" stop-color="#05051a"/></radialGradient></defs><rect width="320" height="200" fill="url(#sst)"/>
+  ${Array.from({length:60},(_,i)=>`<circle cx="${(i*53)%320}" cy="${(i*37)%140}" r="${i%7?0.9:1.8}" fill="#fff" opacity="${.4+(i%5)/8}"/>`).join('')}<path d="M40 140 A120 90 0 0 1 280 140" fill="#1a1a44" stroke="#4a4a9a" stroke-width="2"/>
+  <path d="M60 60 L90 46 L120 58 L150 40" stroke="#8ab8ff" stroke-width="1" fill="none" opacity=".7"/><circle cx="250" cy="44" r="16" fill="#f4f0d8"/><circle cx="256" cy="40" r="14" fill="#05051a"/><rect y="140" width="320" height="60" fill="#2a2440"/>`,
+ sc_palast:()=>`<defs><linearGradient id="spa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe8ff"/><stop offset="1" stop-color="#5a9ad6"/></linearGradient></defs><rect width="320" height="200" fill="url(#spa)"/>
+  ${[30,90,230,290].map(x=>`<path d="M${x-14} 140 L${x} 30 L${x+14} 140Z" fill="#e8fbff" stroke="#fff" opacity=".85"/>`).join('')}<path d="M120 140 L160 40 L200 140Z" fill="#d8f4ff" stroke="#fff" stroke-width="2"/><path d="M144 60 L152 44 L160 56 L168 44 L176 60Z" fill="#4ad6ff"/>
+  <rect y="140" width="320" height="60" fill="#a8d8f4"/><path d="M0 150 L320 150" stroke="#fff" opacity=".6"/>${Array.from({length:14},(_,i)=>`<text x="${(i*41)%320}" y="${(i*29)%130+10}" font-size="${8+i%3*3}" fill="#fff" opacity=".7">❄</text>`).join('')}`});
+/* Böden & Deko für die neuen Karten */
+const _f7ft7=floorTile;floorTile=function(g,st,X,Y,x,y,R){switch(st){
+ case'cobble':g.fillStyle='#9a9aa8';g.fillRect(X,Y,TS,TS);for(let i=0;i<4;i++){g.fillStyle=((i+x+y)%2)?'#b4b4c2':'#a4a4b4';g.beginPath();g.roundRect(X+(i%2)*8+1,Y+((i/2)|0)*8+1,6.5,6.5,2);g.fill();}if(R()<.35){g.fillStyle='rgba(255,255,255,.75)';g.fillRect(X+R()*12,Y+R()*12,3,2);}break;
+ case'snowf':g.fillStyle='#eef4fb';g.fillRect(X,Y,TS,TS);if(R()<.3){g.fillStyle='#dbe6f3';g.beginPath();g.arc(X+R()*TS,Y+R()*TS,2,0,7);g.fill();}break;
+ case'ice':{const gr=g.createLinearGradient(X,Y,X+TS,Y+TS);gr.addColorStop(0,'#bfe6ff');gr.addColorStop(1,'#8fcaf0');g.fillStyle=gr;g.fillRect(X,Y,TS,TS);g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=.6;if(R()<.4){g.beginPath();g.moveTo(X+R()*TS,Y+R()*TS);g.lineTo(X+R()*TS,Y+R()*TS);g.stroke();}break;}
+ case'stars':g.fillStyle='#141438';g.fillRect(X,Y,TS,TS);if(R()<.25){g.fillStyle='#fff';g.fillRect(X+R()*14,Y+R()*14,1,1);}break;
+ case'starcarpet':g.fillStyle=((x+y)%2)?'#22225a':'#1e1e52';g.fillRect(X,Y,TS,TS);if(R()<.2){g.fillStyle='#ffd23f';g.font='6px sans-serif';g.fillText('✦',X+4,Y+10);}break;
+ case'crystal':g.fillStyle=((x+y)%2)?'#d8f4ff':'#c8ecff';g.fillRect(X,Y,TS,TS);g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=.6;g.beginPath();g.moveTo(X,Y+8);g.lineTo(X+8,Y);g.lineTo(X+16,Y+8);g.lineTo(X+8,Y+16);g.closePath();g.stroke();break;
+ default:return _f7ft7(g,st,X,Y,x,y,R);}};
+const _f7dt7=decoTile;decoTile=function(g,c,X,Y,R,I){const sh=()=>{g.fillStyle='rgba(0,0,0,.22)';g.fillRect(X+3,Y+4,TS-3,TS-3);};const emo=(e,s=13)=>{g.font=s+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(e,X+8,Y+9);};
+ switch(c){
+ case'W':{sh();const red=((X/TS)|0)%3!==1;g.fillStyle='#8a5a2a';g.fillRect(X+1,Y+6,14,9);g.fillStyle='#ffd27a';g.fillRect(X+3,Y+8,10,4);for(let i=0;i<4;i++){g.fillStyle=i%2?'#fff':(red?'#d62839':'#1f8a4c');g.fillRect(X+i*4,Y+1,4,6);}g.fillStyle='rgba(255,255,255,.9)';g.fillRect(X,Y,TS,1.5);break;}
+ case'X':g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(X+8,Y+15,6,2,0,0,7);g.fill();g.fillStyle='#1f6a3a';g.beginPath();g.moveTo(X+8,Y-4);g.lineTo(X+15,Y+14);g.lineTo(X+1,Y+14);g.fill();['#ffd23f','#ff4d6d','#4ad6ff'].forEach((cc,i)=>{g.fillStyle=cc;g.beginPath();g.arc(X+5+i*3,Y+6+i*2.5,1.3,0,7);g.fill();});g.fillStyle='#ffd23f';g.font='6px sans-serif';g.textAlign='center';g.fillText('★',X+8,Y-2);break;
+ case'Y':g.fillStyle='#333';g.fillRect(X+7,Y+4,2,11);g.fillStyle='rgba(255,210,100,.35)';g.beginPath();g.arc(X+8,Y+4,7,0,7);g.fill();g.fillStyle='#ffd27a';g.fillRect(X+5,Y+1,6,5);break;
+ case'I':sh();g.fillStyle='#bfe8ff';g.beginPath();g.roundRect(X+1,Y+2,14,12,2);g.fill();g.fillStyle='rgba(255,255,255,.7)';g.fillRect(X+3,Y+4,4,2);g.strokeStyle='#8ac4e8';g.lineWidth=.6;g.strokeRect(X+1.5,Y+2.5,13,11);break;
+ case'U':sh();g.fillStyle='#555a6a';g.fillRect(X+7,Y+8,2,7);g.save();g.translate(X+8,Y+7);g.rotate(-.6);g.fillStyle='#c9a24a';g.fillRect(-7,-2.5,14,5);g.fillStyle='#4ad6ff';g.fillRect(5,-2,2,4);g.restore();break;
+ case'N':emo('🪐',12);break;
+ case'J':g.fillStyle='rgba(74,214,255,.35)';g.beginPath();g.arc(X+8,Y+8,8,0,7);g.fill();g.fillStyle='#e8fbff';g.strokeStyle='#4ad6ff';g.lineWidth=.8;g.beginPath();g.moveTo(X+8,Y-2);g.lineTo(X+13,Y+8);g.lineTo(X+8,Y+15);g.lineTo(X+3,Y+8);g.closePath();g.fill();g.stroke();break;
+ case'A':sh();g.fillStyle='#d8f4ff';g.fillRect(X+3,Y+10,10,5);g.beginPath();g.arc(X+8,Y+6,4.5,0,7);g.fill();g.fillStyle='#8ac4e8';g.fillRect(X+5,Y+2,6,1.5);break;
+ default:return _f7dt7(g,c,X,Y,R,I);}};
+/* Torschilder an den Kartenrändern */
+const _f7dx7=drawExtra;drawExtra=function(g,t){_f7dx7(g,t);if(MAPID!=='world')return;Object.entries(INT).forEach(([id,I],i)=>{if(!I.sign)return;const [dx,dy]=I.door,X=dx*TS+8,Y=dy*TS+8,ok=inUnlocked(id),done=S.inDone&&S.inDone[id],by=Math.sin(t/260+i)*1.5;
+ const gr=g.createRadialGradient(X,Y,0,X,Y,22);gr.addColorStop(0,ok?'rgba(74,214,255,.6)':'rgba(120,120,140,.4)');gr.addColorStop(1,'rgba(74,214,255,0)');g.fillStyle=gr;g.fillRect(X-24,Y-24,48,48);
+ g.fillStyle=ok?'#2a62b8':'#4a4a5a';g.fillRect(X-8,Y-12,16,22);g.fillStyle=ok?'#bff':'#888';g.beginPath();g.arc(X,Y-12,8,Math.PI,0);g.fill();g.fillStyle=ok?'#0b1e4a':'#222';g.fillRect(X-4,Y-6,8,16);
+ const txt=`${ok?'':'🔒 '}${I.icon} ${I.name}`;g.font='bold 5.5px Nunito,sans-serif';const w=g.measureText(txt).width+10,lx=Math.max(w/2+2,Math.min(MW*TS-w/2-2,X)),ly=dy>=MH-2?Y-34:Y-30;
+ g.fillStyle=ok?'rgba(20,60,120,.95)':'rgba(40,30,50,.9)';g.beginPath();g.roundRect(lx-w/2,ly-5+by,w,10,5);g.fill();g.strokeStyle=ok?'#4ad6ff':'#888';g.lineWidth=.7;g.stroke();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,lx,ly+by);if(done){g.fillText('✔',lx+w/2+5,ly+by);}});};
+
+/* ---------- Belohnungen der großen Bosse ---------- */
+const BIGREW={goni2:{kr:1500,pts:6000,jk:3,it:2,hat:'eiskrone',txt:'Eiskrone'},fraas2:{kr:1800,pts:7000,jk:3,it:2,hat:'frostkranz',txt:'Frostkranz'},frostkoenig:{kr:3000,pts:12000,jk:5,it:3,hat:'koenigskrone',txt:'Königskrone'},nussknacker:{kr:600,pts:2500,jk:1,it:1}};
+const _f7win9=win;win=async function(){const bid=B&&B.boss&&B.boss.id,st=B&&B.station;const firstK=bid==='krampus'&&!S.act2;await _f7win9();const L=[];
+ if(bid==='krampus'&&!S.act2){S.act2=1;L.push('📖 Neues Kapitel: Der Frostkönig wartet. Nächstes Ziel: der <b>Große Weihnachtsmarkt</b> (Stadttor Ost).');}
+ if(bid&&BIGREW[bid]&&!(st&&st.pw)){S.bigrew=S.bigrew||{};const r=BIGREW[bid],first=!S.bigrew[bid];const f=first?1:.3;S.bigrew[bid]=(S.bigrew[bid]||0)+1;const kr=Math.round(r.kr*f);S.kreide+=kr;addScore(Math.round(r.pts*f));
+  L.push(`🏆 ${first?'Großer Sieg':'Erneuter Sieg'}: +${kr} Kreide · +${Math.round(r.pts*f).toLocaleString('de-DE')} Punkte`);if(first){addJoker(r.jk);L.push(`🃏 +${r.jk} Joker`);for(let i=0;i<r.it;i++)L.push(itemLine(giveItem()));
+   if(r.hat){const c=cosS();if(!c.own.includes('hat:'+r.hat))c.own.push('hat:'+r.hat);L.push(`🎩 Exklusiv in der Garderobe: <b>${r.txt}</b>`);}}}
+ if(L.length){save();addResultLines(L);}};
+Object.assign(COS.hat,{eiskrone:['🧊','Eiskrone (Goniwiecha-Sieg)',1e9],frostkranz:['❄️','Frostkranz (Fraas-Sieg)',1e9],koenigskrone:['👑','Königskrone (Frostkönig-Sieg)',1e9]});
+Object.assign(HATSVG,{eiskrone:'<polygon points="-6,0 -6,-6 -3,-3 0,-8 3,-3 6,-6 6,0" fill="#bfe8ff" stroke="#fff" stroke-width=".6"/><circle cx="0" cy="-2" r="1" fill="#4ad6ff"/>',
+ frostkranz:'<path d="M-7,-1 Q0,-6 7,-1" stroke="#bfe8ff" stroke-width="2.4" fill="none"/><g fill="#fff"><circle cx="-5" cy="-3" r="1"/><circle cx="0" cy="-4.2" r="1"/><circle cx="5" cy="-3" r="1"/></g>',
+ koenigskrone:'<polygon points="-7,0 -7,-7 -3.5,-3.5 0,-9 3.5,-3.5 7,-7 7,0" fill="#ffd23f" stroke="#b88a00" stroke-width=".6"/><circle cx="0" cy="-2.5" r="1.2" fill="#4ad6ff"/><circle cx="-4" cy="-2" r=".8" fill="#d62839"/><circle cx="4" cy="-2" r=".8" fill="#d62839"/>'});
+const _f7dh7=drawHat;drawHat=function(g,x,y,h,t){if(h==='eiskrone'||h==='frostkranz'||h==='koenigskrone'){g.save();const gold=h==='koenigskrone';g.fillStyle=gold?'#ffd23f':'#bfe8ff';g.strokeStyle=gold?'#b88a00':'#fff';g.lineWidth=.6;g.beginPath();g.moveTo(x-6,y-4);g.lineTo(x-6,y-10);g.lineTo(x-3,y-7);g.lineTo(x,y-12);g.lineTo(x+3,y-7);g.lineTo(x+6,y-10);g.lineTo(x+6,y-4);g.closePath();g.fill();g.stroke();g.fillStyle='#4ad6ff';g.beginPath();g.arc(x,y-6,1,0,7);g.fill();g.restore();return;}return _f7dh7(g,x,y,h,t);};
+
+/* ---------- Längere Geschichte (Kapitel mit IDs) ---------- */
+const avgLv=()=>Math.round(S.team.reduce((a,m)=>a+m.lvl,0)/Math.max(1,S.team.length));
+const doneI=id=>!!(S.inDone&&S.inDone[id]);
+const OLDIDS=['p0','c1','c2','c3','c4','old_end'];
+const SX=Object.fromEntries(STORY.map((c,i)=>[OLDIDS[i],c]));
+const G=(c,goal)=>Object.assign({},c,{goal});
+const NEWSTORY=[
+ G({id:'p0',...SX.p0},'Kämpfe dich durch die Gebiete und besiege den ersten Boss.'),
+ G({id:'c1',...SX.c1},'Besiege weitere Bosse. Wer hat die Seite aus dem Buch gerissen?'),
+ G({id:'c2',...SX.c2},'Tippe oben auf „⚔️ Leo wartet!“ und besiege Leo.'),
+ G({id:'c3',...SX.c3},'Besiege weitere Bosse und dann Leo ein zweites Mal.'),
+ G({id:'c4',...SX.c4},'Besiege Leo ein letztes Mal und dann den Krampus auf dem Wintermarkt.'),
+ {id:'z5',need:()=>!!S.act2,t:'Kapitel 5',n:'Der wahre Winter',goal:'Besiege den Nussknacker-General auf dem Großen Weihnachtsmarkt (Stadttor Ost).',l:[
+  ['krampus','Hahaha! Ihr glaubt, ihr hättet gewonnen? Ich war nur der Hausmeister des Winters! Mein Chef ist der FROSTKÖNIG.'],
+  ['erz','Der Krampus zerfällt zu Raureif. Doch es schneit weiter.'],
+  ['leo','Ich weiß, wo der Frostkönig sitzt: im Eispalast im Westen. Aber vorher hat er Wächter aufgestellt.'],
+  ['leo','Erst der Nussknacker auf dem Weihnachtsmarkt. Dann zwei Eis-Doppelgänger von Frau Goniwiecha und Herrn Fraas. Erst danach öffnet sich der Palast.'],
+  ['team','Also ganz einfach: Markt → Eisbahn → Sternwarte → Eispalast. Los geht’s!']]},
+ {id:'a2',need:()=>doneI('wmarkt'),t:'Kapitel 6',n:'Die Eis-Goniwiecha',goal:'Besiege die Eiskalte Goniwiecha auf der Eisbahn (ganz im Süden).',l:[
+  ['erz','Der Nussknacker ist besiegt. In seiner Uniform steckt eine Karte: Sie zeigt die Eisbahn im Süden.'],
+  ['leo','Dort wartet die Eis-Doppelgängerin von Frau Goniwiecha. Schnell, stark – und gar nicht gut gelaunt.'],
+  ['team','Dann trainieren wir vorher ordentlich. Auf zur Eisbahn!']]},
+ {id:'a3',need:()=>doneI('eisbahn'),t:'Kapitel 7',n:'Der Frost-Fraas',goal:'Besiege Leo im Training und dann Frost-Fraas in der Alten Sternwarte (Süden).',l:[
+  ['erz','Die Eis-Goniwiecha zerspringt. Die echte Frau Goniwiecha lächelt wieder.'],
+  ['leo','Jetzt fehlt nur noch der Doppelgänger von Herrn Fraas. Er sitzt in der Alten Sternwarte.'],
+  ['leo','Aber erst ein Trainingskampf gegen mich – damit ihr bereit seid!']]},
+ {id:'r4',need:()=>doneI('eisbahn')&&(S.rv||{}).w>=3,t:'Rivale',n:'Leos Training',goal:'Besiege Frost-Fraas in der Alten Sternwarte.',l:[['leo','Okay, zeigt mal, was ihr könnt. Wer mich schlägt, schafft auch die Sternwarte!']],rival:4},
+ {id:'a4',need:()=>doneI('sternwarte'),t:'Kapitel 8',n:'Der Weg zum Palast',goal:'Besiege Leo ein letztes Mal und dann den Frostkönig im Eispalast (Stadttor West).',l:[
+  ['erz','Frost-Fraas schmilzt. Zurück bleibt ein nasses Vokabelheft mit einer Notiz:'],
+  ['zettel','„Der Frostkönig hasst Wissen. Wissensangriffe treffen ihn 50 % stärker und laden sich immer wieder auf.“'],
+  ['team','Das ist unser Plan: Fragen richtig beantworten! Das Tor im Westen ist jetzt offen.']]},
+ {id:'r5',need:()=>doneI('sternwarte')&&(S.rv||{}).w>=4,t:'Rivale',n:'Seite an Seite',goal:'Besiege den Frostkönig im Eispalast (Stadttor West).',l:[['leo','Ein letzter Kampf, bevor wir zum Frostkönig gehen. Volle Kraft!']],rival:5},
+ {id:'a6',need:()=>doneI('palast'),t:'Finale',n:'Frohe Weihnachten!',goal:'Geschafft! Starte ein neues Schuljahr, sammle Lehrkräfte und knack die Bestenliste.',l:[
+  ['erz','Der Frostkönig zerfällt zu Schnee. Die Eiszapfen tauen, die Heizung springt an.'],
+  ['leo','Danke, Leute. Und ja: Ich lerne jetzt für die Geschichtsarbeit. 1789, versprochen!'],
+  ['haus','Frohe Weihnachten, alle zusammen!'],['erz','🎄 ENDE · Danke fürs Spielen! Das Schuljahr geht weiter – mit Revanchen und neuen Rekorden.']]}];
+const SIDESTORY=[{id:'m0',side:1,need:()=>!!(S.seenMap&&S.seenMap.wmarkt),t:'Abstecher',n:'Der Große Weihnachtsmarkt',l:[
+  ['erz','Lichter, Buden, Zimtduft – aber statt Menschen nur Kreaturen aus Lebkuchen und Glas.'],
+  ['team','Achtung: Die Gegner hier sind sehr stark (ab Level 26). Wer noch schwach ist, trainiert erst auf dem Schulgelände und kommt später wieder.']]}];
+STORY.length=0;NEWSTORY.forEach(c=>STORY.push(c));
+function sSeen(){S.sseen=S.sseen||{};return S.sseen;}
+storyCheck=function(){if(!S||S.storyOff)return false;if(document.querySelector('.modal,.scene6')||!S.diffAsked)return false;const seen=sSeen();let ch=STORY.find(c=>!seen[c.id]);if(!ch||!ch.need())ch=SIDESTORY.find(c=>!seen[c.id]&&c.need());if(!ch)return false;
+ seen[ch.id]=1;S.story=Object.keys(seen).length;save();playScene(ch,()=>{if(ch.rival){S.rv=S.rv||{w:0};S.rv.pend=ch.rival;save();}if(ch.id==='a6'){S.stats.story=1;save();}renderHub();});return true;};
+openStoryLog=function(){const d=document.createElement('div');d.className='modal';const seen=sSeen(),n=STORY.filter(c=>seen[c.id]).length;
+ d.innerHTML=`<div class="card modalcard reveal"><h3 style="margin-top:0">📖 Die Geschichte</h3><div class="small mut">${n}/${STORY.length} Kapitel erlebt. Weitere schaltest du durch Bosse und neue Gebiete frei.</div><div class="msg ok" style="margin:8px 0">🎯 <b>Aktuelles Ziel:</b> ${curGoal()}</div><div style="max-height:56vh;overflow:auto">
+ ${STORY.map((c,i)=>seen[c.id]?`<button class="mgcard" data-st="${i}" style="padding:8px"><span class="ic" style="font-size:24px;width:34px">▶</span><div><b>${c.t}</b><div class="small mut">${c.n}</div></div></button>`:`<div class="mgcard" style="padding:8px;opacity:.45"><span class="ic" style="font-size:24px;width:34px">🔒</span><div><b>${c.t}</b><div class="small mut">???</div></div></div>`).join('')}</div>
+ <button class="btn big gold" style="margin-top:10px" id="slx">Schließen</button></div>`;document.body.appendChild(d);d.querySelector('#slx').onclick=()=>d.remove();d.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{d.remove();playScene(STORY[+b.dataset.st]);});};
+rivalPending=function(){S.rv=S.rv||{w:0};if(S.rv.pend)return S.rv.pend;if(sSeen().a6&&(S.year||1)>(S.rv.lastY||1))return S.rv.w+1;return 0;};
+RIVAL_FOES.push(['Leos Frost-Phönix','🐦‍🔥','Lesezeichen-Fledermaus','hue-rotate(160deg) saturate(2) brightness(1.2) drop-shadow(0 0 12px #4ad6ff)']);
+RV_WIN.splice(3,0,['leo','Okay, okay – ihr seid bereit. Ab in die Sternwarte!'],['leo','… Ihr seid wirklich unglaublich. Dann los – gemeinsam in den Eispalast!']);
+const curGoal=()=>{const seen=sSeen();const done=STORY.filter(c=>seen[c.id]);return done.length?done[done.length-1].goal:STORY[0].goal;};
+const _f7rh9=renderHub;renderHub=function(m){_f7rh9(m);const p=$('#f6-st');if(p){const seen=sSeen();p.textContent=`📖 ${STORY.filter(c=>seen[c.id]).length}/${STORY.length}`;}
+ const mw=document.querySelector('.mapwrap');const g=curGoal();if(mw&&g&&MAPID==='world'){mw.insertAdjacentHTML('beforeend',`<button class="goal7" id="goal7">🎯 <b>Ziel:</b> ${g}</button>`);$('#goal7').onclick=()=>{sfx('click');openStoryLog();};}};
+(()=>{const st=document.createElement('style');st.textContent='.goal7{position:absolute;left:8px;right:8px;top:8px;z-index:3;text-align:left;background:rgba(12,14,34,.82);border:1px solid rgba(255,210,63,.55);color:#fff;font:inherit;font-size:12px;line-height:1.25;padding:6px 10px;border-radius:12px;cursor:pointer;backdrop-filter:blur(4px);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.goal7 b{color:var(--gold)}@media(min-width:700px){.goal7{right:auto;max-width:60%}}';document.head.appendChild(st);})();
+const _f7mig9=migrate;migrate=function(){_f7mig9();const s=sSeen();if(S.story&&!S.storyMig){OLDIDS.slice(0,Math.min(S.story,6)).forEach(id=>s[id]=1);}S.storyMig=1;
+ if(!S.act2&&(!!(S.bosses&&S.bosses.krampus)||(S.yearsDone||0)>0))S.act2=1;S.seenMap=S.seenMap||{};};
+ACH.push(['act2','🎄','Ab auf den Markt','Betrete den Großen Weihnachtsmarkt',()=>!!(S.seenMap&&S.seenMap.wmarkt),200],
+ ['goni2','🧊','Eisbrecher*in','Besiege die Eiskalte Goniwiecha',()=>!!(S.bigrew&&S.bigrew.goni2),800],
+ ['fraas2','❄️','Tauwetter','Besiege Frost-Fraas',()=>!!(S.bigrew&&S.bigrew.fraas2),900],
+ ['frostk','👑','Königsmacher*in','Besiege den Frostkönig',()=>!!(S.bigrew&&S.bigrew.frostkoenig),2000],
+ ['act2all','🏰','Herr*in des Winters','Schaffe alle vier Gebiete von Akt 2',()=>['wmarkt','eisbahn','sternwarte','palast'].every(doneI),1000]);
+/* ================= QUIZ 3: viele neue Fragen + Fragen-Generatoren (mehr Abwechslung) ================= */
+const QADD3={
+Englisch:[
+['Which word is an adverb?',['quickly','quick','quicker','quickest']],
+['„I ___ never been to London.“',['have','has','am','was']],
+['Choose the correct question tag: „You like pizza, ___?“',["don't you","do you","aren't you","didn't you"]],
+['Passive: „They build houses.“ →',['Houses are built.','Houses built.','Houses were build.','Houses are building.']],
+['If-clause type 1: „If you study, you ___ the test.“',['will pass','would pass','passed','pass will']],
+['If-clause type 2: „If I ___ rich, I would travel.“',['were','am','will be','be']],
+['Which sentence is in the present perfect?',['She has finished her homework.','She finished her homework.','She finishes her homework.','She is finishing her homework.']],
+['Relative pronoun for things:',['which','who','whom','whose']],
+['„Some“ or „any“? „Have you got ___ brothers?“',['any','some','much','a']],
+['Reported speech: He said, „I am tired.“ → He said that he ___ tired.',['was','is','were','has been']],
+['Opposite of „expensive“:',['cheap','rich','poor','dear']],
+['„much“ or „many“? „How ___ money do you have?“',['much','many','lot','few']],
+['What is the capital of Australia?',['Canberra','Sydney','Melbourne','Perth']],
+['Which country is NOT part of the United Kingdom?',['Ireland','Scotland','Wales','Northern Ireland']],
+['„Gap year“ means …',['a year off between school and work/university','a year with many holidays','a leap year','the last school year']],
+['Which word is a synonym of „to begin“?',['to start','to stop','to finish','to end']],
+['„He is good ___ maths.“',['at','in','on','for']],
+['„I am looking forward ___ the holidays.“',['to','for','on','at']],
+['Choose the correct form: „She ___ in Berlin since 2019.“',['has lived','lives','lived','is living']],
+['„Wish“ in the past: „I wish I ___ more time.“',['had','have','will have','am having']]],
+Geschichte:[
+['Wann wurde die Bundesrepublik Deutschland gegründet?',['1949','1945','1955','1961']],
+['Wann wurde die Berliner Mauer gebaut?',['1961','1949','1953','1971']],
+['Wann fand die Deutsche Wiedervereinigung statt?',['3. Oktober 1990','9. November 1989','1. Januar 1991','17. Juni 1953']],
+['Wer war der erste Bundeskanzler der BRD?',['Konrad Adenauer','Willy Brandt','Helmut Kohl','Ludwig Erhard']],
+['Was war der „Marshallplan“?',['US-Wiederaufbauhilfe für Europa nach 1945','ein Angriffsplan im Zweiten Weltkrieg','ein Plan zur Teilung Deutschlands','ein Rentenprogramm Bismarcks']],
+['Wann begann der Zweite Weltkrieg?',['1. September 1939','1. August 1914','30. Januar 1933','8. Mai 1945']],
+['Was geschah in der „Reichspogromnacht“ am 9./10. November 1938?',['organisierte Gewalt gegen Jüdinnen und Juden','der Reichstag brannte','die Mauer fiel','die Republik wurde ausgerufen']],
+['Wofür steht die Abkürzung „DDR“?',['Deutsche Demokratische Republik','Deutsches Demokratisches Reich','Demokratische Deutsche Republik','Deutsche Diktatorische Republik']],
+['Was war der „Kalte Krieg“?',['Konflikt zwischen USA und UdSSR ohne direkten Krieg','ein Krieg im Winter','der Krieg 1870/71','ein Bürgerkrieg in Russland']],
+['Wann endete der Zweite Weltkrieg in Europa?',['8. Mai 1945','11. November 1918','1. September 1945','9. November 1945']],
+['Was beschloss die Wannseekonferenz 1942?',['die Organisation des Völkermords an den Juden Europas','den Frieden mit Frankreich','die Gründung der UNO','die Teilung Berlins']],
+['Wer war Sophie Scholl?',['Mitglied der Widerstandsgruppe „Weiße Rose“','erste Bundeskanzlerin','Frauenrechtlerin 1848','Reichspräsidentin']],
+['Was war der Volksaufstand vom 17. Juni 1953?',['Aufstand in der DDR gegen die SED-Regierung','Revolution in Frankreich','Matrosenaufstand in Kiel','Streik im Ruhrgebiet 1923']],
+['Welche Partei regierte in der DDR?',['SED','SPD','CDU','NSDAP']],
+['Wer hielt 1987 die Rede „Tear down this wall“?',['Ronald Reagan','John F. Kennedy','Michail Gorbatschow','Helmut Schmidt']],
+['Was bedeutet „Gleichschaltung“ 1933?',['Ausrichtung aller Bereiche auf die NS-Ideologie','gleiche Rechte für alle','gleiche Löhne für alle','Einführung der Sommerzeit']],
+['Wer verkündete 1871 die Gründung des Kaiserreichs im Spiegelsaal von Versailles?',['Wilhelm I. wurde zum Kaiser ausgerufen','Napoleon III.','Friedrich Ebert','Ludwig XVI.']],
+['Was war die „Industrielle Revolution“?',['Übergang zur Massenproduktion mit Maschinen','eine Arbeiterpartei','ein Krieg um Fabriken','eine Reform der Landwirtschaft 1950']],
+['Wann wurde Schleswig-Holstein ein Bundesland?',['1946','1871','1990','1920']],
+['Welche Volksabstimmung legte 1920 die deutsch-dänische Grenze fest?',['die Abstimmung in Schleswig','die Abstimmung in Holstein','das Saar-Referendum','die Abstimmung in Lübeck']]],
+Mathe:[
+['Wie groß ist die Winkelsumme im Dreieck?',['180°','360°','90°','270°']],
+['Wie viele Grad hat ein Vollkreis?',['360°','180°','400°','100°']],
+['Was ist eine Primzahl?',['nur durch 1 und sich selbst teilbar','eine gerade Zahl','eine Quadratzahl','durch 3 teilbar']],
+['Formel für den Kreisumfang:',['u = 2·π·r','u = π·r²','u = 2·r','u = π·d²']],
+['Formel für den Kreisflächeninhalt:',['A = π·r²','A = 2·π·r','A = r²','A = π·d']],
+['Satz des Pythagoras:',['a² + b² = c²','a + b = c','a² − b² = c','a·b = c²']],
+['Volumen eines Quaders:',['V = a·b·c','V = a+b+c','V = 2(ab+bc+ac)','V = a²·b²']],
+['Was ist die Steigung von y = 3x + 2?',['3','2','5','1']],
+['Was ist der y-Achsenabschnitt von y = −2x + 7?',['7','−2','2','−7']],
+['Welche Zahl ist irrational?',['√2','0,5','3/4','−4']],
+['Wie viele Kanten hat ein Würfel?',['12','8','6','24']],
+['Was ist der Median von 2, 3, 7, 9, 10?',['7','6,2','3','9']],
+['Wahrscheinlichkeit, mit einem Würfel eine 6 zu würfeln:',['1/6','1/3','1/2','6/6']],
+['Wie heißt die längste Seite im rechtwinkligen Dreieck?',['Hypotenuse','Kathete','Höhe','Diagonale']],
+['10⁻² entspricht …',['0,01','0,1','−100','−20']]],
+Biologie:[
+['Wo findet die Fotosynthese statt?',['in den Chloroplasten','in den Mitochondrien','im Zellkern','in der Vakuole']],
+['Was sind die „Kraftwerke der Zelle“?',['Mitochondrien','Ribosomen','Chloroplasten','Zellwände']],
+['Welche Blutgruppe gilt als Universalspender?',['0 negativ','AB positiv','A positiv','B negativ']],
+['Was transportieren rote Blutkörperchen?',['Sauerstoff','Hormone','Antikörper','Nervensignale']],
+['Wie viele Chromosomen hat eine normale menschliche Körperzelle?',['46','23','44','48']],
+['Was ist ein Gen?',['ein Abschnitt der DNA','ein Organ','ein Hormon','ein Blutbestandteil']],
+['Welches Organ produziert Insulin?',['Bauchspeicheldrüse','Leber','Niere','Milz']],
+['Was ist ein Allel?',['eine Ausprägungsform eines Gens','ein Zellorganell','eine Krankheit','ein Teil des Gehirns']],
+['Welche Tiere sind wechselwarm?',['Reptilien','Säugetiere','Vögel','Wale']],
+['Was ist eine Nahrungskette?',['Wer frisst wen in einem Ökosystem','eine Supermarktkette','ein Verdauungsorgan','eine Folge von Mahlzeiten']],
+['Was sind Produzenten in einem Ökosystem?',['grüne Pflanzen','Pflanzenfresser','Fleischfresser','Pilze']],
+['Wofür ist das Kleinhirn vor allem zuständig?',['Gleichgewicht und Koordination','Sehen','Verdauung','Atmung']],
+['Was bewirkt eine Impfung?',['das Immunsystem bildet Gedächtniszellen','sie tötet alle Bakterien sofort','sie ersetzt Antibiotika','sie senkt das Fieber']],
+['Gegen welche Erreger helfen Antibiotika?',['Bakterien','Viren','Pilze und Viren','alle Erreger']],
+['Was ist Evolution?',['die Veränderung von Arten über Generationen','das Wachstum eines Menschen','eine Zellteilung','ein Ökosystem']]],
+Sport:[
+['Wie lang ist ein Marathon?',['42,195 km','40 km','21,1 km','50 km']],
+['Wie viele Spieler hat eine Volleyballmannschaft auf dem Feld?',['6','5','7','11']],
+['Wie lange dauert ein Handballspiel (Erwachsene)?',['2 × 30 Minuten','2 × 45 Minuten','4 × 10 Minuten','3 × 20 Minuten']],
+['Wie viele Punkte zählt ein Freiwurf beim Basketball?',['1','2','3','0,5']],
+['Was ist beim Aufwärmen wichtig?',['Puls und Muskeltemperatur langsam steigern','sofort maximal sprinten','nur dehnen','kalt trinken']],
+['Wie oft finden die Olympischen Sommerspiele statt?',['alle 4 Jahre','jedes Jahr','alle 2 Jahre','alle 5 Jahre']],
+['Welche Farbe haben die fünf Olympischen Ringe NICHT?',['Lila','Blau','Gelb','Grün']],
+['Was misst man mit dem Ruhepuls?',['Herzschläge pro Minute in Ruhe','Atemzüge pro Stunde','Blutdruck','Muskelkraft']],
+['Wie hoch hängt ein Basketballkorb?',['3,05 m','2,50 m','3,50 m','4,00 m']],
+['Welche Sportart nutzt einen Federball?',['Badminton','Tennis','Squash','Tischtennis']],
+['Was ist Ausdauer?',['die Fähigkeit, eine Belastung lange durchzuhalten','die Fähigkeit, schwer zu heben','die Beweglichkeit','die Reaktionsschnelligkeit']],
+['Wie viele Sätze braucht man zum Sieg im Volleyball (Halle)?',['3','2','4','5']]],
+'Wirtschaft/Politik':[
+['Wer wählt den Bundeskanzler / die Bundeskanzlerin?',['der Bundestag','das Volk direkt','der Bundesrat','der Bundespräsident']],
+['Wie oft wird der Bundestag regulär gewählt?',['alle 4 Jahre','alle 5 Jahre','alle 2 Jahre','alle 6 Jahre']],
+['Ab welchem Alter darf man in SH bei Landtagswahlen wählen?',['16','18','14','21']],
+['Was bedeutet Gewaltenteilung?',['Legislative, Exekutive und Judikative sind getrennt','der Staat teilt Geld aus','Polizei und Armee sind getrennt','Bund und Länder teilen sich Steuern']],
+['Was ist die Legislative?',['die gesetzgebende Gewalt','die ausführende Gewalt','die rechtsprechende Gewalt','die Presse']],
+['Was ist Inflation?',['allgemeiner Anstieg der Preise','sinkende Preise','steigende Löhne','mehr Arbeitslose']],
+['Wie hoch ist der normale Mehrwertsteuersatz in Deutschland?',['19 %','7 %','16 %','21 %']],
+['Was ist ein Girokonto?',['ein Konto für den täglichen Zahlungsverkehr','ein Sparbuch','eine Versicherung','ein Kredit']],
+['Was regelt das Jugendarbeitsschutzgesetz?',['Arbeitszeiten und -bedingungen für Jugendliche','Taschengeld','Schulpflicht','Wahlrecht']],
+['Wo sitzt das Europäische Parlament (Hauptsitz)?',['Straßburg','Brüssel','Berlin','Luxemburg']],
+['Was ist ein Monopol?',['ein einziger Anbieter auf einem Markt','viele Anbieter','ein Staatsbetrieb','eine Steuer']],
+['Was garantiert Artikel 1 des Grundgesetzes?',['die Würde des Menschen','die Meinungsfreiheit','das Wahlrecht','die Pressefreiheit']],
+['Was ist der Bundesrat?',['die Vertretung der Bundesländer','die Regierung','das Verfassungsgericht','ein Parteigremium']],
+['Was bedeutet „Brutto“ beim Lohn?',['Lohn vor Abzug von Steuern und Abgaben','Lohn nach Abzügen','Trinkgeld','Urlaubsgeld']]],
+Deutsch:[
+['Was ist ein Konjunktiv?',['Möglichkeitsform des Verbs','Befehlsform','Vergangenheitsform','ein Nomen']],
+['Welche Textsorte gibt Meinungen begründet wieder?',['Erörterung','Bericht','Inhaltsangabe','Protokoll']],
+['In welcher Zeitform schreibt man eine Inhaltsangabe?',['Präsens','Präteritum','Perfekt','Futur']],
+['Was ist eine Metapher?',['ein bildhafter Ausdruck ohne „wie“','ein Vergleich mit „wie“','eine Übertreibung','eine Wiederholung']],
+['Was ist eine Personifikation?',['Dinge erhalten menschliche Eigenschaften','eine Übertreibung','ein Reim','eine Frage ohne Antwort']],
+['Welches Wort ist richtig geschrieben?',['das Ergebnis','das Ergebniss','das Ergebnies','das Erggebnis']],
+['„dass“ oder „das“? „Ich weiß, ___ du recht hast.“',['dass','das','daß','des']],
+['Welcher Satz ist im Passiv?',['Der Kuchen wird gebacken.','Ich backe den Kuchen.','Der Kuchen ist lecker.','Wir haben gebacken.']],
+['Was ist ein Sonett?',['ein Gedicht mit 14 Versen','ein Roman','eine Ballade mit 6 Strophen','ein Drama']],
+['Was steht in der Einleitung einer Inhaltsangabe?',['Autor, Titel, Textsorte, Thema','das Ende der Geschichte','eigene Meinung','wörtliche Rede']],
+['Wie heißt die Hauptfigur in Goethes „Faust“?',['Heinrich Faust','Werther','Wilhelm Tell','Nathan']],
+['Was ist ein Kreuzreim?',['abab','aabb','abba','aaaa']]],
+Französisch:[
+['Wie heißt „Weihnachten“ auf Französisch?',['Noël','Pâques','Nouvel An','neige']],
+['„Je ___ 14 ans.“',['ai','suis','as','est']],
+['Passé composé von „aller“ (je):',['je suis allé(e)','j’ai allé','je vais','j’allais']],
+['Wie heißt „Schnee“?',['la neige','la pluie','le vent','la glace']],
+['Plural von „le cheval“:',['les chevaux','les chevals','les chevauxs','le chevaux']],
+['„Wir sind“ auf Französisch:',['nous sommes','nous avons','nous êtes','nous sont']],
+['Wie fragt man nach dem Weg?',['Où est la gare, s’il vous plaît ?','Quel âge as-tu ?','Comment tu t’appelles ?','Il fait beau ?']],
+['„beaucoup de“ bedeutet …',['viel / viele','wenig','genug','zu viel']],
+['Wie heißt „gestern“?',['hier','demain','aujourd’hui','toujours']],
+['Verneinung: „Je ___ mange ___ de viande.“',['ne … pas','ne … rien','pas … ne','non … pas']]],
+'Technik/Physik':[
+['Einheit der elektrischen Spannung:',['Volt','Ampere','Ohm','Watt']],
+['Einheit der Stromstärke:',['Ampere','Volt','Joule','Newton']],
+['Einheit der Kraft:',['Newton','Kilogramm','Pascal','Watt']],
+['Ohmsches Gesetz:',['U = R · I','P = U · I','F = m · a','E = m · c²']],
+['Was leitet Strom am besten?',['Kupfer','Holz','Glas','Gummi']],
+['Bei welcher Temperatur siedet Wasser (Normaldruck)?',['100 °C','90 °C','0 °C','120 °C']],
+['Was ist Reibung?',['eine Kraft, die Bewegung hemmt','eine Energieform','eine Lichtquelle','eine Wellenart']],
+['Welche Energieform hat ein gespannter Bogen?',['Spannenergie','Wärmeenergie','chemische Energie','Kernenergie']],
+['Wie schnell ist Licht ungefähr?',['300 000 km/s','300 km/s','3 000 km/h','30 000 km/s']],
+['Was misst ein Amperemeter?',['Stromstärke','Spannung','Widerstand','Temperatur']],
+['Was passiert bei einer Reihenschaltung, wenn ein Lämpchen kaputtgeht?',['alle gehen aus','nur dieses geht aus','die anderen leuchten heller','nichts']],
+['Formel für Geschwindigkeit:',['v = s / t','v = s · t','v = t / s','v = m · a']]],
+Geographie:[
+['Längster Fluss Deutschlands (auf deutschem Gebiet)?',['Rhein','Elbe','Donau','Weser']],
+['Höchster Berg Deutschlands?',['Zugspitze','Brocken','Watzmann','Feldberg']],
+['Welche Insel gehört zu Schleswig-Holstein?',['Sylt','Rügen','Usedom','Borkum']],
+['Was ist der Nord-Ostsee-Kanal?',['eine künstliche Wasserstraße durch SH','ein Fluss in Dänemark','eine Meerenge','ein See bei Kiel']],
+['Auf welchem Kontinent liegt Ägypten?',['Afrika','Asien','Europa','Australien']],
+['Größter Ozean der Erde?',['Pazifik','Atlantik','Indischer Ozean','Arktischer Ozean']],
+['Was ist ein Delta?',['eine Flussmündung mit vielen Armen','ein Berg','ein Vulkankrater','eine Wüste']],
+['Was ist der Treibhauseffekt?',['Erwärmung der Erde durch Gase in der Atmosphäre','Kälte im Gewächshaus','Ozonloch über Europa','ein Wetterphänomen in den Tropen']],
+['Welche Klimazone hat Deutschland?',['gemäßigte Zone','tropische Zone','polare Zone','subtropische Zone']],
+['Wie heißt das Wattenmeer-Schutzgebiet an der Nordsee?',['Nationalpark Wattenmeer','Nationalpark Harz','Bayerischer Wald','Sächsische Schweiz']],
+['Welches Land hat die meisten Einwohner (2025)?',['Indien','China','USA','Indonesien']],
+['Was ist eine Megastadt?',['eine Stadt mit mehr als 10 Mio. Einwohnern','eine Hauptstadt','eine Stadt am Meer','eine Stadt mit Hafen']]],
+Spanisch:[
+['Wie heißt „Weihnachten“?',['Navidad','Pascua','Año Nuevo','Nieve']],
+['„Ich habe“ auf Spanisch:',['tengo','tienes','soy','estoy']],
+['Wie heißt „Schule“?',['la escuela','la casa','la iglesia','la tienda']],
+['„ser“ oder „estar“? „Madrid ___ en España.“',['está','es','son','estoy']],
+['Wie heißt „morgen“ (Tag)?',['mañana','ayer','hoy','tarde']],
+['Zahl 15 auf Spanisch:',['quince','cinco','cincuenta','catorce']],
+['„Me gusta“ bedeutet …',['mir gefällt','ich gehe','ich heiße','ich habe']],
+['Wie heißt „Hund“?',['el perro','el gato','el pájaro','el caballo']],
+['Was bedeutet „¿Cuántos años tienes?“',['Wie alt bist du?','Wie heißt du?','Woher kommst du?','Wie spät ist es?']],
+['Wie heißt „Freund“?',['el amigo','el hermano','el padre','el vecino']]]};
+for(const k in QADD3){QUIZ[k]=QUIZ[k]||[];QADD3[k].forEach(q=>{if(!QUIZ[k].some(o=>o[0]===q[0]))QUIZ[k].push(q);});}
+
+/* ---------- Wortlisten für Generatoren ---------- */
+const P_HIST=[['Französische Revolution (Sturm auf die Bastille)',1789],['Wiener Kongress',1815],['Hambacher Fest',1832],['Märzrevolution in Deutschland',1848],['Gründung des Deutschen Kaiserreichs',1871],['Einführung der Krankenversicherung',1883],['Beginn des Ersten Weltkriegs',1914],['Novemberrevolution / Kieler Matrosenaufstand',1918],['Versailler Vertrag',1919],['Hyperinflation in Deutschland',1923],['Beginn der Weltwirtschaftskrise',1929],['Machtübertragung an Hitler',1933],['Reichspogromnacht',1938],['Beginn des Zweiten Weltkriegs',1939],['Ende des Zweiten Weltkriegs in Europa',1945],['Gründung von BRD und DDR',1949],['Volksaufstand in der DDR',1953],['Bau der Berliner Mauer',1961],['Kniefall von Warschau (Willy Brandt)',1970],['Fall der Berliner Mauer',1989],['Deutsche Wiedervereinigung',1990],['Einführung des Euro als Bargeld',2002],['Entdeckung Amerikas durch Kolumbus',1492],['Thesenanschlag Luthers',1517],['Ende des Dreißigjährigen Krieges',1648],['Unabhängigkeitserklärung der USA',1776],['Gründung der UNO',1945],['Erste Mondlandung',1969],['Römische Verträge (Gründung der EWG)',1957],['Frauenwahlrecht in Deutschland',1918]];
+const P_VERB=[['go','went','gone'],['see','saw','seen'],['buy','bought','bought'],['write','wrote','written'],['take','took','taken'],['give','gave','given'],['eat','ate','eaten'],['drink','drank','drunk'],['swim','swam','swum'],['begin','began','begun'],['bring','brought','brought'],['think','thought','thought'],['teach','taught','taught'],['catch','caught','caught'],['fly','flew','flown'],['know','knew','known'],['speak','spoke','spoken'],['break','broke','broken'],['choose','chose','chosen'],['forget','forgot','forgotten'],['ride','rode','ridden'],['sing','sang','sung'],['steal','stole','stolen'],['wear','wore','worn'],['throw','threw','thrown'],['fall','fell','fallen'],['feel','felt','felt'],['leave','left','left'],['lose','lost','lost'],['meet','met','met'],['pay','paid','paid'],['sell','sold','sold'],['send','sent','sent'],['sleep','slept','slept'],['win','won','won'],['understand','understood','understood'],['hide','hid','hidden'],['grow','grew','grown'],['draw','drew','drawn'],['freeze','froze','frozen']];
+const P_EN=[['although','obwohl'],['however','jedoch'],['therefore','deshalb'],['to achieve','erreichen'],['reliable','zuverlässig'],['environment','Umwelt'],['to improve','verbessern'],['opportunity','Gelegenheit'],['to suggest','vorschlagen'],['to avoid','vermeiden'],['neighbourhood','Nachbarschaft'],['to complain','sich beschweren'],['knowledge','Wissen'],['to increase','steigen / erhöhen'],['to decrease','sinken / verringern'],['advantage','Vorteil'],['disadvantage','Nachteil'],['to persuade','überreden'],['experience','Erfahrung'],['to rely on','sich verlassen auf'],['equal','gleich(berechtigt)'],['to support','unterstützen'],['to share','teilen'],['to explain','erklären'],['to describe','beschreiben'],['to compare','vergleichen'],['enough','genug'],['to borrow','sich leihen'],['to lend','verleihen'],['to warn','warnen'],['to rescue','retten'],['dangerous','gefährlich'],['to measure','messen'],['to waste','verschwenden'],['to invent','erfinden'],['carefully','vorsichtig'],['to recognise','erkennen'],['to apologise','sich entschuldigen'],['immediately','sofort'],['to be afraid of','Angst haben vor']];
+const P_FR=[['la maison','das Haus'],['le livre','das Buch'],['l’école','die Schule'],['le chien','der Hund'],['le chat','die Katze'],['manger','essen'],['boire','trinken'],['parler','sprechen'],['la ville','die Stadt'],['le pain','das Brot'],['le fromage','der Käse'],['la mer','das Meer'],['la plage','der Strand'],['acheter','kaufen'],['aujourd’hui','heute'],['demain','morgen'],['toujours','immer'],['souvent','oft'],['jamais','nie'],['la neige','der Schnee'],['le cadeau','das Geschenk'],['l’arbre','der Baum'],['la fenêtre','das Fenster'],['la voiture','das Auto'],['le travail','die Arbeit'],['heureux','glücklich'],['triste','traurig'],['grand','groß'],['petit','klein'],['chercher','suchen'],['trouver','finden'],['la semaine','die Woche'],['le matin','der Morgen'],['le soir','der Abend']];
+const P_ES=[['la casa','das Haus'],['el libro','das Buch'],['la escuela','die Schule'],['el perro','der Hund'],['el gato','die Katze'],['comer','essen'],['beber','trinken'],['hablar','sprechen'],['la ciudad','die Stadt'],['el pan','das Brot'],['el queso','der Käse'],['el mar','das Meer'],['la playa','der Strand'],['comprar','kaufen'],['hoy','heute'],['mañana','morgen'],['siempre','immer'],['a menudo','oft'],['nunca','nie'],['la nieve','der Schnee'],['el regalo','das Geschenk'],['el árbol','der Baum'],['la ventana','das Fenster'],['el coche','das Auto'],['el trabajo','die Arbeit'],['feliz','glücklich'],['triste','traurig'],['grande','groß'],['pequeño','klein'],['buscar','suchen'],['encontrar','finden'],['la semana','die Woche'],['la mañana','der Morgen'],['la noche','die Nacht']];
+const P_CAP=[['Frankreich','Paris'],['Spanien','Madrid'],['Italien','Rom'],['Polen','Warschau'],['Dänemark','Kopenhagen'],['Schweden','Stockholm'],['Norwegen','Oslo'],['Finnland','Helsinki'],['Niederlande','Amsterdam'],['Belgien','Brüssel'],['Österreich','Wien'],['Schweiz','Bern'],['Tschechien','Prag'],['Ungarn','Budapest'],['Portugal','Lissabon'],['Griechenland','Athen'],['Irland','Dublin'],['Großbritannien','London'],['Türkei','Ankara'],['Ukraine','Kiew'],['USA','Washington, D.C.'],['Kanada','Ottawa'],['Brasilien','Brasília'],['Argentinien','Buenos Aires'],['Mexiko','Mexiko-Stadt'],['Japan','Tokio'],['China','Peking'],['Indien','Neu-Delhi'],['Australien','Canberra'],['Ägypten','Kairo'],['Kenia','Nairobi'],['Südafrika','Pretoria'],['Russland','Moskau'],['Litauen','Vilnius'],['Estland','Tallinn']];
+const P_LAND=[['Schleswig-Holstein','Kiel'],['Hamburg','Hamburg'],['Niedersachsen','Hannover'],['Mecklenburg-Vorpommern','Schwerin'],['Bremen','Bremen'],['Nordrhein-Westfalen','Düsseldorf'],['Hessen','Wiesbaden'],['Rheinland-Pfalz','Mainz'],['Saarland','Saarbrücken'],['Baden-Württemberg','Stuttgart'],['Bayern','München'],['Thüringen','Erfurt'],['Sachsen','Dresden'],['Sachsen-Anhalt','Magdeburg'],['Brandenburg','Potsdam'],['Berlin','Berlin']];
+const P_BIO=[['Herz','pumpt Blut durch den Körper'],['Lunge','Gasaustausch (Sauerstoff/CO₂)'],['Leber','Entgiftung und Stoffwechsel'],['Niere','filtert das Blut, bildet Urin'],['Dünndarm','Aufnahme der Nährstoffe'],['Magen','Vorverdauung mit Magensäure'],['Haut','Schutz und Temperaturregelung'],['Gehirn','Steuerung und Informationsverarbeitung'],['Zellkern','enthält die Erbinformation'],['Mitochondrien','Zellatmung / Energiegewinnung'],['Chloroplasten','Fotosynthese'],['Ribosomen','Bau von Proteinen'],['Zellmembran','grenzt die Zelle ab'],['weiße Blutkörperchen','Abwehr von Krankheitserregern'],['Blutplättchen','Blutgerinnung'],['Netzhaut','Lichtsinneszellen im Auge']];
+const P_WA=[['Haus','Nomen'],['laufen','Verb'],['schnell','Adjektiv'],['und','Konjunktion'],['unter','Präposition'],['wir','Pronomen'],['gestern','Adverb'],['Freude','Nomen'],['denken','Verb'],['leise','Adjektiv'],['weil','Konjunktion'],['mit','Präposition'],['sie','Pronomen'],['oft','Adverb'],['Hoffnung','Nomen'],['schreiben','Verb'],['freundlich','Adjektiv'],['obwohl','Konjunktion'],['wegen','Präposition'],['dort','Adverb']];
+const P_SPORT=[['Fußball',11],['Handball',7],['Volleyball',6],['Basketball',5],['Eishockey',6],['Hockey (Feld)',11],['Wasserball',7],['Rugby Union',15],['Beachvolleyball',2],['Futsal',5]];
+const P_UNIT=[['Spannung','Volt (V)'],['Stromstärke','Ampere (A)'],['Widerstand','Ohm (Ω)'],['Leistung','Watt (W)'],['Energie','Joule (J)'],['Kraft','Newton (N)'],['Druck','Pascal (Pa)'],['Frequenz','Hertz (Hz)'],['Masse','Kilogramm (kg)'],['Temperatur (SI)','Kelvin (K)']];
+
+/* ---------- Hilfen ---------- */
+const pk=a=>a[rint(0,a.length-1)];
+const pkN=(a,n,ex)=>{const r=[];const c=a.filter(x=>!ex||!ex(x));while(r.length<n&&c.length){r.push(c.splice(rint(0,c.length-1),1)[0]);}return r;};
+const de=n=>String(n).replace('.',',');
+const numQ=(q,right,deltas)=>{right=Math.round(right*100)/100;const set=new Set([right]);const opts=[right];for(const d of shuffle(deltas)){const v=Math.round((right+d)*100)/100;if(!set.has(v)&&opts.length<4){set.add(v);opts.push(v);}}return [q,opts.map(de)];};
+const pairQ=(pool,qf,ai,bi)=>{const it=pk(pool);const wr=pkN(pool,3,x=>x[bi]===it[bi]).map(x=>x[bi]);return [qf(it[ai]),[it[bi],...wr]];};
+
+/* ---------- Generatoren je Fach ---------- */
+const QGEN={
+ Mathe:[
+  ()=>{const p=pk([5,10,15,20,25,30,40,50,75]),g=pk([40,60,80,120,200,240,300,400,500]);return numQ(`Wie viel sind ${p} % von ${g}?`,g*p/100,[g*p/100*.5,g*p/1000,10,-10,g*p/100,5,-5]);},
+  ()=>{const x=rint(-9,12),a=rint(2,9),b=rint(-20,20);return numQ(`Löse: ${a}x ${b<0?'−':'+'} ${Math.abs(b)} = ${a*x+b}`,x,[1,-1,2,-2,a,-a,b]);},
+  ()=>{const t=pk([[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15],[12,16,20],[7,24,25]]);return numQ(`Rechtwinkliges Dreieck: a = ${t[0]} cm, b = ${t[1]} cm. Wie lang ist c (in cm)?`,t[2],[1,-1,2,t[0]+t[1]-t[2],3]);},
+  ()=>{const a=rint(3,15),b=rint(3,15);return Math.random()<.5?numQ(`Flächeninhalt eines Rechtecks mit ${a} cm und ${b} cm (in cm²)?`,a*b,[a+b,2*(a+b)-a*b,a,-b,1,-1]):numQ(`Umfang eines Rechtecks mit ${a} cm und ${b} cm (in cm)?`,2*(a+b),[a*b-2*(a+b),-(a+b),2,-2,4]);},
+  ()=>{const n=rint(2,15);return numQ(`Was ist ${n}²?`,n*n,[n,-n,2*n-n*n+n*n,1,-1,10]);},
+  ()=>{const b=pk([2,3,5,10]),e=rint(2,b===2?7:4);return numQ(`Was ist ${b}^${e}?`,b**e,[b,-b,b*e-b**e,b**e,1]);},
+  ()=>{const n=rint(2,8),p=pk([2,3,4,5,6,8,12]),k=rint(2,6);return numQ(`${n} Hefte kosten ${de((n*p).toFixed(0))} €. Was kosten ${n*k} Hefte (in €)?`,n*k*p,[p,-p,n*p,n*k,-n*k]);},
+  ()=>{const k=pk([100,200,500,1000,2000]),z=pk([1,2,3,4,5]);return numQ(`${k} € werden ein Jahr lang mit ${z} % verzinst. Wie viele Euro Zinsen gibt es?`,k*z/100,[k*z/1000,k*z/100,10,-k*z/200,z]);},
+  ()=>{const a=rint(-12,12),b=rint(-12,12);return numQ(`Was ist (${a}) · (${b})?`,a*b,[-2*a*b,a+b,-(a+b),1,-1,a*b===0?5:0]);},
+  ()=>{const f=pk([[1,2,.5],[1,4,.25],[3,4,.75],[1,5,.2],[2,5,.4],[1,8,.125],[3,8,.375],[1,10,.1],[7,10,.7]]);return numQ(`Welche Dezimalzahl entspricht ${f[0]}/${f[1]}?`,f[2],[.1,-.05,.05,f[2],.2,-.1]);},
+  ()=>{const m=rint(-4,4)||2,c=rint(-6,6),x=rint(-3,5);return numQ(`f(x) = ${m===1?"":m===-1?"−":m}x ${c<0?'−':'+'} ${Math.abs(c)}. Was ist f(${x})?`,m*x+c,[m,-m,c,-c,1,-1,x]);},
+  ()=>{const v=pk([30,45,60,80,90,100,120]),t=pk([.5,1.5,2,2.5,3]);return numQ(`Ein Bus fährt ${v} km/h. Wie weit kommt er in ${de(t)} Stunden (in km)?`,v*t,[v,-v/2,v/2,10,-10]);},
+  ()=>{const a=[rint(1,10),rint(1,10),rint(1,10),rint(1,10)];const s=a.reduce((x,y)=>x+y,0);if(s%4)a[0]+=4-s%4;const m=a.reduce((x,y)=>x+y,0)/4;return numQ(`Mittelwert von ${a.join(', ')}?`,m,[1,-1,2,-2,.5]);}],
+ Englisch:[
+  ()=>{const v=pk(P_VERB);return [`Simple past of „${v[0]}“:`,[v[1],...shuffle([v[0]+'ed',v[2]===v[1]?v[0]+'s':v[2],v[0]+'ing']).filter(x=>x!==v[1]).slice(0,3)]];},
+  ()=>{const v=pk(P_VERB);const w=[v[0]+'ed',v[1]===v[2]?v[0]+'en':v[1],v[0]].filter(x=>x!==v[2]);while(w.length<3)w.push(v[0]+'ing');return [`Past participle of „${v[0]}“:`,[v[2],...w.slice(0,3)]];},
+  ()=>pairQ(P_EN,w=>`What does „${w}“ mean?`,0,1),
+  ()=>pairQ(P_EN,w=>`Wie heißt „${w}“ auf Englisch?`,1,0)],
+ Geschichte:[
+  ()=>{const e=pk(P_HIST);return numQ(`In welchem Jahr: ${e[0]}?`,e[1],[pk([1,2,3]),-pk([1,2,3]),10,-10,pk([20,25,30]),-pk([5,15])]).map((x,i)=>i?x.map(s=>s.replace(',','')):x);},
+  ()=>{const a=pkN(P_HIST,4);const s=[...a].sort((x,y)=>x[1]-y[1]);return ['Welches Ereignis war am FRÜHESTEN?',[s[0][0],...s.slice(1).map(x=>x[0])]];},
+  ()=>{const a=pkN(P_HIST,4);const s=[...a].sort((x,y)=>y[1]-x[1]);return ['Welches Ereignis war am SPÄTESTEN?',[s[0][0],...s.slice(1).map(x=>x[0])]];},
+  ()=>{const e=pk(P_HIST);const c=Math.floor((e[1]-1)/100)+1;return [`In welchem Jahrhundert: ${e[0]} (${e[1]})?`,[`${c}. Jahrhundert`,`${c-1}. Jahrhundert`,`${c+1}. Jahrhundert`,`${c-2}. Jahrhundert`]];}],
+ Geographie:[
+  ()=>pairQ(P_CAP,l=>`Hauptstadt von ${l}?`,0,1),
+  ()=>pairQ(P_CAP,c=>`${c} ist die Hauptstadt von …`,1,0),
+  ()=>pairQ(P_LAND.filter(x=>x[0]!==x[1]),l=>`Landeshauptstadt von ${l}?`,0,1)],
+ Französisch:[()=>pairQ(P_FR,w=>`Was bedeutet „${w}“?`,0,1),()=>pairQ(P_FR,w=>`„${w}“ auf Französisch:`,1,0)],
+ Spanisch:[()=>pairQ(P_ES,w=>`Was bedeutet „${w}“?`,0,1),()=>pairQ(P_ES,w=>`„${w}“ auf Spanisch:`,1,0)],
+ Biologie:[()=>pairQ(P_BIO,w=>`Welche Aufgabe hat: ${w}?`,0,1),()=>pairQ(P_BIO,w=>`Welcher Teil ist zuständig für: ${w}?`,1,0)],
+ Deutsch:[()=>{const it=pk(P_WA);const wr=shuffle([...new Set(P_WA.map(x=>x[1]))].filter(x=>x!==it[1])).slice(0,3);return [`Welche Wortart ist „${it[0]}“?`,[it[1],...wr]];}],
+ Sport:[()=>{const it=pk(P_SPORT);return numQ(`Wie viele Spieler*innen einer Mannschaft stehen bei ${it[0]} gleichzeitig auf dem Feld?`,it[1],[1,-1,2,-2,4]);}],
+ 'Technik/Physik':[()=>pairQ(P_UNIT,w=>`Einheit für ${w}?`,0,1),
+  ()=>{const R=pk([5,10,20,50,100]),I=pk([.1,.2,.5,1,2]);return numQ(`Ohmsches Gesetz: R = ${R} Ω, I = ${de(I)} A. Wie groß ist U (in V)?`,R*I,[R,-R*I/2,I,R*I,1]);},
+  ()=>{const U=pk([3,6,12,230]),I=pk([.5,1,2,4]);return numQ(`Leistung: U = ${U} V, I = ${de(I)} A. Wie groß ist P (in W)?`,U*I,[U,-U*I/2,I,2,-2]);},
+  ()=>{const v=pk([36,54,72,90,108]);return numQ(`${v} km/h sind wie viele m/s?`,v/3.6,[v/3.6,-5,5,v/10-v/3.6,2]);}],
+ 'Wirtschaft/Politik':[()=>{const p=pk([20,40,50,80,100,150,200]),r=pk([10,20,25,30,50]);return numQ(`Ein Artikel kostet ${p} €. Wie teuer ist er mit ${r} % Rabatt (in €)?`,p*(100-r)/100,[p*r/100,p*r/100-p*(100-r)/100,5,-5,10]);},
+  ()=>{const n=pk([100,200,50,300,1000]);return numQ(`Nettopreis ${n} €. Wie hoch ist der Bruttopreis mit 19 % MwSt. (in €)?`,n*1.19,[-n*.19,n*.07-n*.19,10,-10,1]);}]};
+/* ---------- pickQ: mehr Abwechslung ---------- */
+const _pq3=pickQ;pickQ=function(subj){const gens=subj.flatMap(s=>(QGEN[s]||[]).map(g=>[s,g]));
+ if(gens.length&&Math.random()<.45){for(let t=0;t<8;t++){const [s,g]=pk(gens);let r;try{r=g();}catch(e){continue;}if(!r||!r[1]||new Set(r[1]).size<4)continue;S.qseen=S.qseen||[];if(S.qseen.includes(r[0]))continue;S.qseen.push(r[0]);if(S.qseen.length>150)S.qseen.shift();return {s,q:r[0],right:r[1][0],opts:shuffle(r[1].map(String)),gen:1};}}
+ return _pq3(subj);};
+/* Zuordnungsaufgaben: jede Sitzung neue zufällige Kombinationen */
+(()=>{const mk=(subj,title,pool,a,b,n=12)=>{if(!FMT[subj]||!FMT[subj].m)return;for(let i=0;i<n;i++){const it=pkN(pool,4);if(new Set(it.map(x=>x[b])).size<4)continue;FMT[subj].m.push([title,it.map(x=>[String(x[a]),String(x[b])])]);}};
+ mk('Englisch','Infinitiv → Simple Past',P_VERB,0,1);mk('Englisch','Infinitiv → Past Participle',P_VERB,0,2);mk('Englisch','Englisch → Deutsch',P_EN,0,1);
+ mk('Geschichte','Ereignis → Jahr',P_HIST,0,1,16);mk('Biologie','Teil → Aufgabe',P_BIO,0,1);mk('Geographie','Land → Hauptstadt',P_CAP,0,1);
+ mk('Französisch','Französisch → Deutsch',P_FR,0,1);mk('Spanisch','Spanisch → Deutsch',P_ES,0,1);mk('Technik/Physik','Größe → Einheit',P_UNIT,0,1);mk('Deutsch','Wort → Wortart',P_WA,0,1);})();
+/* ================= UI 7: Handy-Layout (Karte + Kampf-Button ohne Scrollen) · Team-Auswahl im Skill-Menü ================= */
+(()=>{const st=document.createElement('style');st.textContent=`
+@media (max-width:699px){
+ #zonePanel.zp7{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;row-gap:2px;align-items:center;margin-top:6px!important;padding:6px 8px 6px 10px!important}
+ #zonePanel.zp7>*{grid-column:1;min-width:0}
+ #zonePanel.zp7>b.disp{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #zonePanel.zp7>.dots{margin:2px 0!important}
+ #zonePanel.zp7>.btn,#zonePanel.zp7>button{grid-column:2;grid-row:1/span 6;width:auto!important;min-width:128px;max-width:46vw;margin:2px 0!important;padding:10px 12px!important;font-size:15px;white-space:normal;line-height:1.15}
+ #zonePanel.zp7>.btn+.btn,#zonePanel.zp7>button+button{grid-row:auto}
+ #zonePanel.zp7 .msg{grid-column:1/span 2;margin:4px 0 0!important;font-size:12px}
+ .todbar.mv7,.yearbar.mv7,.advbanner.mv7{margin-top:8px}
+}
+.tsel7{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;margin:0 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tsel7::-webkit-scrollbar{display:none}
+.tsel7 button{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;width:76px;padding:6px 4px;border-radius:14px;border:2px solid var(--line);background:rgba(255,255,255,.05);color:#fff;font:inherit;font-size:11px;font-weight:900;cursor:pointer}
+.tsel7 button.on{border-color:var(--gold);background:rgba(255,210,63,.14);box-shadow:0 0 0 2px rgba(255,210,63,.25)}
+.tsel7 .fc{width:52px;height:52px;border-radius:12px;overflow:hidden;pointer-events:none}
+.tsel7 .lv{color:var(--mut);font-size:10px}
+.tsel7 .new{color:#7dffb0;font-size:10px}`;document.head.appendChild(st);})();
+
+/* ---------- Hub: Karte so groß wie möglich, Kampf-Button immer sichtbar ---------- */
+let RO7=null;
+function fitMap7(){const cv=$('#map'),zp=$('#zonePanel'),mw=document.querySelector('.mapwrap');if(!cv||!zp||!mw)return;
+ if(innerWidth>=700){cv.style.height='';return;}
+ const vh=(window.visualViewport?visualViewport.height:innerHeight),nav=document.getElementById('bnav'),nh=nav&&nav.style.display!=='none'?nav.getBoundingClientRect().height:0;
+ const top=mw.getBoundingClientRect().top+scrollY,zh=zp.getBoundingClientRect().height;
+ const h=Math.round(Math.max(220,Math.min(720,vh-top-zh-nh-14)));if(Math.abs(cv.clientHeight-h)>2)cv.style.height=h+'px';}
+const _f7rh=renderHub;renderHub=function(m){_f7rh(m);const zp=$('#zonePanel');if(!zp)return;
+ if(innerWidth<700){zp.classList.add('zp7');let after=zp;['.todbar','.yearbar','.advbanner'].forEach(sel=>{const el=document.querySelector(sel);if(el){el.classList.add('mv7');after.insertAdjacentElement('afterend',el);after=el;}});}
+ if(RO7)RO7.disconnect();if(window.ResizeObserver){RO7=new ResizeObserver(()=>fitMap7());RO7.observe(zp);}
+ fitMap7();requestAnimationFrame(fitMap7);setTimeout(fitMap7,350);};
+addEventListener('resize',()=>{if($('#zonePanel'))fitMap7();});
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if($('#zonePanel'))fitMap7();});
+
+/* ---------- Team & Skills: erst Lehrkraft wählen, dann ihre Skills ---------- */
+let TSEL7=0;
+const _f7rt=renderTeam;renderTeam=function(msg){_f7rt(msg);const app=$('#app');if(!app||!S||!S.team.length)return;
+ const cards=[...app.querySelectorAll('.card')].filter(c=>[...c.querySelectorAll('h3')].some(h=>/^Ausgerüstet/.test(h.textContent.trim())));
+ if(cards.length<2||cards.length!==S.team.length)return;
+ if(TSEL7>=S.team.length)TSEL7=0;
+ const canLearn=m=>Object.entries(SKILLS).some(([id,k])=>k.cls===m.cls&&k.unlockable&&!k.xmas&&!k.room&&!S.unlocked[m.cls].includes(id))&&S.kreide>=skillCost(m.cls);
+ const bar=document.createElement('div');bar.className='tsel7';
+ bar.innerHTML=S.team.map((m,i)=>`<button data-ts="${i}" class="${i===TSEL7?'on':''}"><div class="fc">${faceHTML(m.cls)}</div><span>${CLASSES[m.cls].name}</span><span class="lv">Lv ${m.lvl}${i===0?' · 👑':''}</span>${canLearn(m)?'<span class="new">＋ lernbar</span>':''}</button>`).join('');
+ const hint=document.createElement('div');hint.className='small mut';hint.style.margin='2px 2px 0';hint.textContent='Wähle eine Lehrkraft, um ihre Attacken und Skills zu sehen:';
+ cards[0].insertAdjacentElement('beforebegin',hint);hint.insertAdjacentElement('afterend',bar);
+ const show=i=>{TSEL7=i;cards.forEach((c,j)=>c.style.display=j===i?'':'none');bar.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j===i));};
+ show(TSEL7);bar.querySelectorAll('[data-ts]').forEach(b=>b.onclick=()=>{sfx('click');show(+b.dataset.ts);const r=bar.getBoundingClientRect();if(r.top<0)scrollTo({top:scrollY+r.top-10,behavior:'smooth'});});
+ const on=bar.querySelector('.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'center'});};
 
 /* ---------- Untere Menüleiste ---------- */
 const NAV=[['map','🗺️','Karte',()=>renderHub()],['team','🎒','Team',()=>renderTeam()],['heal','🍪','Heilen',()=>heal()],['score','🏆','Punkte',()=>renderScore()],['more','☰','Mehr',()=>openSheet()]];
@@ -4044,7 +4555,7 @@ async function doMove(u,t,m){
 async function checkFaint(){const e=B.enemy,p=cur();
  if(e.hp<=0){sfx('faint');await say(`${e.name} ist besiegt!`);await win();return true;}
  if(p.hp<=0){sfx('faint');await say(`${p.name} ist erschöpft und braucht eine Pause!`);if(B.f.every(x=>x.hp<=0))await lose();return true;}return false;}
-async function win(){B.over=true;sfx('victory');const e=B.enemy;const rm=(e.elite?2:1)*(B.station&&B.station.room?1.5:1);if(e.elite)S.stats.elite=(S.stats.elite||0)+1;const xp=Math.round((14+e.lvl*10)*(B.boss?3:1)*rm);const kr=Math.round((8+e.lvl*4)*(B.boss?3:1)*rm)+B.loot;
+async function win(){B.over=true;sfx('victory');const e=B.enemy;const rm=(e.elite?2:1)*(B.station&&B.station.room?1.5:1);if(e.elite)S.stats.elite=(S.stats.elite||0)+1;const xp=Math.round((12+e.lvl*9)*(B.boss?3:1)*rm);const kr=Math.round((5+e.lvl*2.5)*(B.boss?3:1)*rm)+B.loot;
  S.kreide+=kr;S.wins++;let pts=addScore(100*e.lvl*(B.boss?5:1)*(e.elite?2:1));const lines=[`+${kr} Kreide 🖍️`];
  B.f.forEach((f,i)=>{const m=S.team[i];m.hp=f.hp;if(!B.used.has(i)||f.hp<=0)return;m.xp+=xp;lines.push(`${f.name}: +${xp} EP`);
   while(m.xp>=xpNeed(m.lvl)){const old=stats(m).maxhp;m.xp-=xpNeed(m.lvl);m.lvl++;m.hp+=stats(m).maxhp-old;lines.push(`⭐ ${f.name} erreicht Level ${m.lvl}!`);pts+=addScore(50,'lvl');setTimeout(()=>sfx('levelup'),2900);}});
