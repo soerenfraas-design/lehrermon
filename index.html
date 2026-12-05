@@ -4051,9 +4051,9 @@ const G=(c,goal)=>Object.assign({},c,{goal});
 const NEWSTORY=[
  G({id:'p0',...SX.p0},'Kämpfe dich durch die Gebiete und besiege den ersten Boss.'),
  G({id:'c1',...SX.c1},'Besiege weitere Bosse. Wer hat die Seite aus dem Buch gerissen?'),
- G({id:'c2',...SX.c2},'Tippe oben auf „⚔️ Leo wartet!“ und besiege Leo.'),
- G({id:'c3',...SX.c3},'Besiege weitere Bosse und dann Leo ein zweites Mal.'),
- G({id:'c4',...SX.c4},'Besiege Leo ein letztes Mal und dann den Krampus auf dem Wintermarkt.'),
+ G({id:'c2',...SX.c2},'Besiege Leo! Tippe auf den roten Knopf „⚔️ Leo“ unter der Karte.'),
+ G({id:'c3',...SX.c3},'Besiege weitere Bosse. Sobald Leo wartet, leuchtet unter der Karte der Knopf „⚔️ Leo“.'),
+ G({id:'c4',...SX.c4},'Besiege Leo (Knopf „⚔️ Leo“ unter der Karte) und dann den Krampus auf dem Wintermarkt.'),
  {id:'z5',need:()=>!!S.act2,t:'Kapitel 5',n:'Der wahre Winter',goal:'Besiege den Nussknacker-General auf dem Großen Weihnachtsmarkt (Stadttor Ost).',l:[
   ['krampus','Hahaha! Ihr glaubt, ihr hättet gewonnen? Ich war nur der Hausmeister des Winters! Mein Chef ist der FROSTKÖNIG.'],
   ['erz','Der Krampus zerfällt zu Raureif. Doch es schneit weiter.'],
@@ -4094,8 +4094,8 @@ RIVAL_FOES.push(['Leos Frost-Phönix','🐦‍🔥','Lesezeichen-Fledermaus','hu
 RV_WIN.splice(3,0,['leo','Okay, okay – ihr seid bereit. Ab in die Sternwarte!'],['leo','… Ihr seid wirklich unglaublich. Dann los – gemeinsam in den Eispalast!']);
 const curGoal=()=>{const seen=sSeen();const done=STORY.filter(c=>seen[c.id]);return done.length?done[done.length-1].goal:STORY[0].goal;};
 const _f7rh9=renderHub;renderHub=function(m){_f7rh9(m);const p=$('#f6-st');if(p){const seen=sSeen();p.textContent=`📖 ${STORY.filter(c=>seen[c.id]).length}/${STORY.length}`;}
- const mw=document.querySelector('.mapwrap');const g=curGoal();if(mw&&g&&MAPID==='world'){mw.insertAdjacentHTML('beforeend',`<button class="goal7" id="goal7">🎯 <b>Ziel:</b> ${g}</button>`);$('#goal7').onclick=()=>{sfx('click');openStoryLog();};}};
-(()=>{const st=document.createElement('style');st.textContent='.goal7{position:absolute;left:8px;right:8px;top:8px;z-index:3;text-align:left;background:rgba(12,14,34,.82);border:1px solid rgba(255,210,63,.55);color:#fff;font:inherit;font-size:12px;line-height:1.25;padding:6px 10px;border-radius:12px;cursor:pointer;backdrop-filter:blur(4px);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.goal7 b{color:var(--gold)}@media(min-width:700px){.goal7{right:auto;max-width:60%}}';document.head.appendChild(st);})();
+ const mw=document.querySelector('.mapwrap');const g=curGoal(),rp=rivalPending()&&S.team.some(m=>m.hp>0);if(mw&&g&&MAPID==='world'){mw.insertAdjacentHTML('beforeend',rp?`<button class="goal7 rv7" id="goal7">⚔️ <b>Leo wartet auf dich!</b> Hier tippen, um den Rivalenkampf zu starten.</button>`:`<button class="goal7" id="goal7">🎯 <b>Ziel:</b> ${g}</button>`);$('#goal7').onclick=()=>{sfx('click');rp?openRival():openStoryLog();};}};
+(()=>{const st=document.createElement('style');st.textContent='.goal7{position:absolute;left:8px;right:8px;top:8px;z-index:3;text-align:left;background:rgba(12,14,34,.82);border:1px solid rgba(255,210,63,.55);color:#fff;font:inherit;font-size:12px;line-height:1.25;padding:6px 10px;border-radius:12px;cursor:pointer;backdrop-filter:blur(4px);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.goal7 b{color:var(--gold)}.goal7.rv7{border-color:#4ad6ff;background:rgba(20,50,110,.9);animation:pulse3 1.4s infinite}.goal7.rv7 b{color:#4ad6ff}@media(min-width:700px){.goal7{right:auto;max-width:60%}}';document.head.appendChild(st);})();
 const _f7mig9=migrate;migrate=function(){_f7mig9();const s=sSeen();if(S.story&&!S.storyMig){OLDIDS.slice(0,Math.min(S.story,6)).forEach(id=>s[id]=1);}S.storyMig=1;
  if(!S.act2&&(!!(S.bosses&&S.bosses.krampus)||(S.yearsDone||0)>0))S.act2=1;S.seenMap=S.seenMap||{};};
 ACH.push(['act2','🎄','Ab auf den Markt','Betrete den Großen Weihnachtsmarkt',()=>!!(S.seenMap&&S.seenMap.wmarkt),200],
@@ -4405,7 +4405,7 @@ const _f7rt=renderTeam;renderTeam=function(msg){_f7rt(msg);const app=$('#app');i
 #zonePanel.zfix .zb.boss:not(:disabled){background:linear-gradient(135deg,#c0264f,#5a1036)!important;color:#fff!important;animation:zglowB 1.4s ease-in-out infinite}
 @keyframes zglow{0%,100%{box-shadow:0 0 0 0 rgba(255,210,63,.0)}50%{box-shadow:0 0 14px 3px rgba(255,210,63,.65)}}
 @keyframes zglowB{0%,100%{box-shadow:0 0 0 0 rgba(255,60,110,0)}50%{box-shadow:0 0 16px 4px rgba(255,60,110,.7)}}`;document.head.appendChild(st);})();
-function zpRender(o){const el=$('#zonePanel');if(!el)return;el.classList.remove('zp7');el.classList.add('zfix');
+function zpRender(o){const el=$('#zonePanel');if(!el)return;if(!o.b&&typeof rivalPending==='function'&&rivalPending()&&S.team.some(m=>m.hp>0)){o.bl='⚔️ Leo';o.bs='Rivalenkampf – jetzt!';o.b=()=>openRival();}el.classList.remove('zp7');el.classList.add('zfix');
  el.innerHTML=`<div class="zh"><b class="disp">${o.title}</b>${o.lv?`<span class="small mut lv">${o.lv}</span>`:''}${o.dots||''}</div><div class="zi">${o.info||'&nbsp;'}</div>
  <div class="zbtns"><button class="btn gold zb fight" id="zfight" ${o.f?'':'disabled'}>${o.fl||'⚔️ Kampf starten'}<small>${o.fs||'&nbsp;'}</small></button>
  <button class="btn zb boss" id="zboss" ${o.b?'':'disabled'}>${o.bl||'💢 Boss'}<small>${o.bs||'&nbsp;'}</small></button></div>`;
