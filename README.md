@@ -41,10 +41,10 @@ An den Kartenrändern gibt es vier neue Gebiete. Der Weihnachtsmarkt ist von Anf
 
 | Gebiet | Zugang | Level | Boss |
 |---|---|---|---|
-| 🎄 Großer Weihnachtsmarkt | Stadttor Ost (immer offen) | 26–32 | Nussknacker-General |
+| 🎄 Großer Weihnachtsmarkt | Stadttor West beim Bus (immer offen) | 26–32 | Nussknacker-General |
 | ⛸️ Eisbahn am Teich | Weg im Süden | 30–38 | Eiskalte Goniwiecha |
 | 🔭 Alte Sternwarte | Pfad im Süden | 34–42 | Frost-Fraas, Chronist des Ewigen Winters |
-| 🏰 Eispalast | Stadttor West | 40–48 | Der Frostkönig |
+| 🏰 Eispalast | Waldpfad im Norden des Schulwalds | 40–48 | Der Frostkönig |
 
 Goniwiecha und Fraas kommen damit erst spät im Spiel, sind deutlich stärker und belohnen den ersten Sieg mit 1.500 bzw. 1.800 Kreide, Jokern, Ausrüstung und einer exklusiven Kopfbedeckung. Gegen den Frostkönig macht der Wissensangriff 50 % mehr Schaden und lädt sich alle 4 Runden neu auf.
 
@@ -52,6 +52,26 @@ Goniwiecha und Fraas kommen damit erst spät im Spiel, sind deutlich stärker un
 **Geschichte:** 12 Kapitel mit fünf Rivalenkämpfen gegen Leo. Oben auf der Karte steht immer das aktuelle Ziel (antippen öffnet die Geschichte). Ablauf nach dem Krampus: Weihnachtsmarkt → Eisbahn → Sternwarte → Eispalast.
 **Quiz:** rund 450 feste Fragen plus Fragen-Generatoren (Mathe-Aufgaben, Jahreszahlen, Vokabeln, Hauptstädte, Einheiten …), damit sich kaum etwas wiederholt.
 **Handy:** Karte und „Kampf starten“ passen ohne Scrollen auf den Bildschirm; im Team-Menü wählt man oben die Lehrkraft und sieht dann nur ihre Skills.
+
+### ⚡ Update: Mehr Herausforderung
+- **Balancing:** Level-Aufstiege brauchen nochmals mehr EP, Siege geben weniger EP und Kreide. Alle Gegner sind stärker – je höher die stärkste Lehrkraft, desto deutlich stärker die Gegner (Level 20: ca. +35 % HP, Level 30: ca. +60 %, Level 40: ca. +100 %; wer in niedrigen Gebieten trainiert, trifft auf zusätzlich verstärkte Gegner). Typvorteile/-nachteile wirken auf hohen Leveln deutlich stärker (bis ×1,85 bzw. ×0,47), Lehrkräfte wechseln lohnt sich.
+- **Kraftaura:** Zwischenbosse und Elite-Gegner laden sich bei ca. 70 % HP mit einer Kraftaura auf (HP zurück, mehr Angriff/Verteidigung, neue Attacke). Bosse werden bei 50 % zusätzlich wütend.
+- **Auftragsbrett (📋 oben rechts auf der Karte):** 28 Nebenaufträge mit echten Aufgaben (Kämpfe, Fachfragen, Typvorteile, Serien, Truhen, Bosse …), immer 4 gleichzeitig, Belohnungen: Kreide, Joker, Gegenstände.
+- **Hausmeister-Shop:** 5 neue Ausrüstungsgegenstände (Lupe, Regenschirm, Namensschild, Kreidebox, Lernbuch) und Vorräte (Energieriegel, Schutzbrille, Lernzettel, Kleeblatt, Joker, Doppel-Espresso).
+- **Unique-Skills:** 7 besondere Attacken, die man nur durch Leistungen bekommt (z. B. 12er-Wissens-Serie, 150 Siege, Boss ohne K.O., 10 Aufträge, Frostkönig).
+- **Erfolge:** neue Erfolge für Punktestände, Siege, Elite-Gegner, Kraftaura, Aufträge und Unique-Skills.
+- **Quiz:** über 550 feste Fragen plus Generatoren.
+
+### 🧑‍🌾 Wächter-NPCs & Gebietsgrenzen
+Neue Gebiete sind durch natürliche Grenzen abgetrennt und werden durch Aufträge von NPCs auf der Karte freigeschaltet:
+
+| Grenze | NPC | Öffnet | Auftrag |
+|---|---|---|---|
+| 🌊 Stadtbach (3 Brücken) | Förster Grünwald | Sportplatz, Skatepark (Weg zum Schulwald) | Krampus besiegen · 5 Bio/Geo-Fragen · 4 Siege |
+| 🚧 Hauptstraße (Zebrastreifen) | Schülerlotsin Frau Zebra | Schulgarten, Eisteich, Bolzplatz (+ Eisbahn, Sternwarte) | Schneeschieber-Koloss besiegen · 6 Mathe/Physik-Fragen · 5 Siege auf Sportplatz/Skatepark |
+| 🪵 Waldzaun mit Tor | Waldhüterin Ronja | Schulwald (+ Eispalast) | Eisbrecher-Hecht besiegen · 8 Bio-Fragen · eine Lehrkraft auf Level 15 |
+
+Die Zielanzeige oben auf der Karte schickt automatisch zur richtigen Person. Bestehende Spielstände, die schon weiter sind, werden nicht eingesperrt.
 
 ### 📅 Schuljahre (endlos)
 Wer den Krampus besiegt, wird **versetzt** und startet das nächste Schuljahr:

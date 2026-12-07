@@ -1074,7 +1074,7 @@ function renderSaves(msg){save();const code=exportSave(),others=profList(true);
  $('#newg').onclick=()=>{save();hsAdd();try{localStorage.removeItem(KEY)}catch(e){}S=null;renderStart();};}
 function migrate(){S.bosses=S.bosses||{};if(S.boss){S.bosses.krampus=true;delete S.boss;}S.st=S.st||{cur:0,wins:{},cleared:[],gates:[]};S.st.gates=S.st.gates||[];S.advent=S.advent||[];S.zones=S.zones||['bus'];if(!S.zones.includes('bus'))S.zones.push('bus');(S.st.cleared||[]).forEach(id=>{if(!S.zones.includes(id))S.zones.push(id);});S.pos=S.pos||{x:8,y:30};S.score=S.score||0;S.stats=S.stats||{};S.id=S.id||Date.now().toString(36);}
 function stats(m){const c=CLASSES[m.cls],L=m.lvl-1;return{maxhp:Math.round(c.hp*(1+.12*L)),atk:Math.round(c.atk*(1+.12*L)),def:Math.round(c.def*(1+.12*L)),spd:Math.round(c.spd*(1+.06*L))};}
-const xpNeed=l=>Math.round(40+l*34+l*l*.6);
+const xpNeed=l=>Math.round(40+l*38+l*l*.8);
 const tot=c=>Object.values(SKILLS).filter(k=>k.cls===c&&(k.unlockable||k.room)).length;
 const hpCol=r=>r>.5?'#2ecc71':r>.2?'#f1c40f':'#ff3b5c';
 function newMonster(cls){const m={cls,lvl:1,xp:0,equip:S.unlocked[cls].slice(0,3)};m.hp=stats(m).maxhp;return m;}
@@ -3297,7 +3297,7 @@ const _win6=win;win=async function(){const st=B.station,pw=!!(st&&st.pw),boss=B.
  if(B.su)for(const k in B.su)if(k.startsWith('__'))delete B.su[k];
  await _win6();const lines=[];
  if(name){const t=lexRecord(name);if(t)lines.push(t);}
- if(tod){const k=Math.round((5+lv*2.5)*(boss?3:1)*.25);S.kreide+=k;S.stats.todWins=(S.stats.todWins||0)+1;lines.push(`${todInfo().night?'🌙':'📅'} Tageszeit-Bonus: +${k} Kreide`);}
+ if(tod){const k=Math.round((4+lv*2)*(boss?3:1)*.25);S.kreide+=k;S.stats.todWins=(S.stats.todWins||0)+1;lines.push(`${todInfo().night?'🌙':'📅'} Tageszeit-Bonus: +${k} Kreide`);}
  else if(todInfo().p==='morgen'&&S.early!==todayKey()){S.early=todayKey();S.kreide+=50;lines.push('🌅 Frühaufsteher-Bonus: +50 Kreide');}
  if(boss&&!pw){S.bossItem=S.bossItem||{};if(!S.bossItem[boss.id]){S.bossItem[boss.id]=1;lines.push(itemLine(giveItem()));}else if(Math.random()<.2)lines.push(itemLine(giveItem()));}
  else if(!pw&&(el&&Math.random()<.12||pat&&pat.champ&&Math.random()<.35))lines.push(itemLine(giveItem()));
@@ -3952,7 +3952,7 @@ const _f7tn7=turn;turn=async function(a){await _f7tn7(a);if(B&&!B.over&&B.enemy.
 
 /* ---------- Neue Gebiete ---------- */
 Object.assign(INT,{
- wmarkt:{name:'Großer Weihnachtsmarkt',icon:'🎄',door:[107,46],exitPos:{x:107,y:47},sign:'Stadttor Ost',spawn:{x:14,y:20},rows:IROWS3.wmarkt,lv:[26,32],recruit:null,
+ wmarkt:{name:'Großer Weihnachtsmarkt',icon:'🎄',door:[0,46],exitPos:{x:1,y:46},sign:'Stadttor West',spawn:{x:14,y:20},rows:IROWS3.wmarkt,lv:[26,32],recruit:null,
   theme:{floor:'cobble',alt:'snowf',wall:'#2a5a3a',top:'#eef4fb'},unlock:()=>true,dyn:1,lockTxt:'',
   zones:[Z('wm_bud','Budengasse','🛖',[[1,6,13,10]],[26,27],['Glühbirnen-Wichtel','Geschenke-Mimic','Lebkuchen-Ritter'],'Buden voller Kugeln, Kerzen und Kitsch – und irgendwas blinkt zu hektisch.','sc_markt'),
    Z('wm_lebk','Lebkuchengasse','🍪',[[16,6,28,10]],[27,28],['Lebkuchen-Ritter','Zuckerwatten-Zyklon','Glühbirnen-Wichtel'],'Es duftet nach Zimt. Die Lebkuchenherzen haben Fäuste.','sc_markt'),
@@ -3973,7 +3973,7 @@ Object.assign(INT,{
    Z('sw_karten','Sternkarten-Archiv','🗺️',[[1,12,13,20]],[36,38],['Mondphasen-Mumie','Staubiger Foliant','Teleskop-Titan'],'Uralte Himmelskarten. Auf einer ist ein Thron eingezeichnet.','sc_stern'),
    Z('sw_dach','Dachterrasse','🌌',[[17,12,28,20]],[37,40],['Kometen-Kobold','Sternbild-Spuk','Frostspiegel'],'Eiskalter Wind und ein Himmel voller Sterne.','sc_stern'),
    Z('sw_boss','Große Kuppel','❄️',[[1,1,28,4]],[42,42],[],'Unter der Kuppel blättert jemand in einem Buch aus Eis. Er sieht aus wie … Fraas?','sc_stern',{bossOnly:true,boss:'fraas2'})]},
- palast:{name:'Eispalast',icon:'🏰',door:[0,46],exitPos:{x:1,y:47},sign:'Stadttor West',spawn:{x:14,y:20},rows:IROWS3.palast,lv:[40,48],recruit:null,
+ palast:{name:'Eispalast',icon:'🏰',door:[90,1],exitPos:{x:90,y:2},sign:'Waldpfad Nord',spawn:{x:14,y:20},rows:IROWS3.palast,lv:[40,48],recruit:null,
   theme:{floor:'crystal',alt:'ice',wall:'#5a9ad6',top:'#e8fbff'},unlock:()=>!!(S.inDone&&S.inDone.sternwarte),lockTxt:'Erst Frost-Fraas in der Alten Sternwarte besiegen.',
   zones:[Z('ep_halle','Kristallhalle','💎',[[1,6,13,10]],[40,42],['Eiskristall-Golem','Frostspiegel','Schneeflocken-Schwarm'],'Wände aus Eis, die jede Bewegung spiegeln.','sc_palast'),
    Z('ep_spiegel','Spiegelsaal','🪞',[[16,6,28,10]],[41,43],['Frostspiegel','Zeugnis-Gespenst','Eiskristall-Golem'],'Hundert Spiegelbilder – manche bewegen sich nicht mit.','sc_palast'),
@@ -4031,7 +4031,7 @@ const _f7dx7=drawExtra;drawExtra=function(g,t){_f7dx7(g,t);if(MAPID!=='world')re
 /* ---------- Belohnungen der großen Bosse ---------- */
 const BIGREW={goni2:{kr:1500,pts:6000,jk:3,it:2,hat:'eiskrone',txt:'Eiskrone'},fraas2:{kr:1800,pts:7000,jk:3,it:2,hat:'frostkranz',txt:'Frostkranz'},frostkoenig:{kr:3000,pts:12000,jk:5,it:3,hat:'koenigskrone',txt:'Königskrone'},nussknacker:{kr:600,pts:2500,jk:1,it:1}};
 const _f7win9=win;win=async function(){const bid=B&&B.boss&&B.boss.id,st=B&&B.station;const firstK=bid==='krampus'&&!S.act2;await _f7win9();const L=[];
- if(bid==='krampus'&&!S.act2){S.act2=1;L.push('📖 Neues Kapitel: Der Frostkönig wartet. Nächstes Ziel: der <b>Große Weihnachtsmarkt</b> (Stadttor Ost).');}
+ if(bid==='krampus'&&!S.act2){S.act2=1;L.push('📖 Neues Kapitel: Der Frostkönig wartet. Nächstes Ziel: der <b>Große Weihnachtsmarkt</b> (Stadttor West, links beim Bus).');}
  if(bid&&BIGREW[bid]&&!(st&&st.pw)){S.bigrew=S.bigrew||{};const r=BIGREW[bid],first=!S.bigrew[bid];const f=first?1:.3;S.bigrew[bid]=(S.bigrew[bid]||0)+1;const kr=Math.round(r.kr*f);S.kreide+=kr;addScore(Math.round(r.pts*f));
   L.push(`🏆 ${first?'Großer Sieg':'Erneuter Sieg'}: +${kr} Kreide · +${Math.round(r.pts*f).toLocaleString('de-DE')} Punkte`);if(first){addJoker(r.jk);L.push(`🃏 +${r.jk} Joker`);for(let i=0;i<r.it;i++)L.push(itemLine(giveItem()));
    if(r.hat){const c=cosS();if(!c.own.includes('hat:'+r.hat))c.own.push('hat:'+r.hat);L.push(`🎩 Exklusiv in der Garderobe: <b>${r.txt}</b>`);}}}
@@ -4054,10 +4054,10 @@ const NEWSTORY=[
  G({id:'c2',...SX.c2},'Besiege Leo! Tippe auf den roten Knopf „⚔️ Leo“ unter der Karte.'),
  G({id:'c3',...SX.c3},'Besiege weitere Bosse. Sobald Leo wartet, leuchtet unter der Karte der Knopf „⚔️ Leo“.'),
  G({id:'c4',...SX.c4},'Besiege Leo (Knopf „⚔️ Leo“ unter der Karte) und dann den Krampus auf dem Wintermarkt.'),
- {id:'z5',need:()=>!!S.act2,t:'Kapitel 5',n:'Der wahre Winter',goal:'Besiege den Nussknacker-General auf dem Großen Weihnachtsmarkt (Stadttor Ost).',l:[
+ {id:'z5',need:()=>!!S.act2,t:'Kapitel 5',n:'Der wahre Winter',goal:'Besiege den Nussknacker-General auf dem Großen Weihnachtsmarkt (Stadttor West, links beim Bus).',l:[
   ['krampus','Hahaha! Ihr glaubt, ihr hättet gewonnen? Ich war nur der Hausmeister des Winters! Mein Chef ist der FROSTKÖNIG.'],
   ['erz','Der Krampus zerfällt zu Raureif. Doch es schneit weiter.'],
-  ['leo','Ich weiß, wo der Frostkönig sitzt: im Eispalast im Westen. Aber vorher hat er Wächter aufgestellt.'],
+  ['leo','Ich weiß, wo der Frostkönig sitzt: im Eispalast hinter dem Schulwald im Norden. Aber vorher hat er Wächter aufgestellt.'],
   ['leo','Erst der Nussknacker auf dem Weihnachtsmarkt. Dann zwei Eis-Doppelgänger von Frau Goniwiecha und Herrn Fraas. Erst danach öffnet sich der Palast.'],
   ['team','Also ganz einfach: Markt → Eisbahn → Sternwarte → Eispalast. Los geht’s!']]},
  {id:'a2',need:()=>doneI('wmarkt'),t:'Kapitel 6',n:'Die Eis-Goniwiecha',goal:'Besiege die Eiskalte Goniwiecha auf der Eisbahn (ganz im Süden).',l:[
@@ -4069,11 +4069,11 @@ const NEWSTORY=[
   ['leo','Jetzt fehlt nur noch der Doppelgänger von Herrn Fraas. Er sitzt in der Alten Sternwarte.'],
   ['leo','Aber erst ein Trainingskampf gegen mich – damit ihr bereit seid!']]},
  {id:'r4',need:()=>doneI('eisbahn')&&(S.rv||{}).w>=3,t:'Rivale',n:'Leos Training',goal:'Besiege Frost-Fraas in der Alten Sternwarte.',l:[['leo','Okay, zeigt mal, was ihr könnt. Wer mich schlägt, schafft auch die Sternwarte!']],rival:4},
- {id:'a4',need:()=>doneI('sternwarte'),t:'Kapitel 8',n:'Der Weg zum Palast',goal:'Besiege Leo ein letztes Mal und dann den Frostkönig im Eispalast (Stadttor West).',l:[
+ {id:'a4',need:()=>doneI('sternwarte'),t:'Kapitel 8',n:'Der Weg zum Palast',goal:'Besiege Leo ein letztes Mal und dann den Frostkönig im Eispalast (Waldpfad im Norden).',l:[
   ['erz','Frost-Fraas schmilzt. Zurück bleibt ein nasses Vokabelheft mit einer Notiz:'],
   ['zettel','„Der Frostkönig hasst Wissen. Wissensangriffe treffen ihn 50 % stärker und laden sich immer wieder auf.“'],
-  ['team','Das ist unser Plan: Fragen richtig beantworten! Das Tor im Westen ist jetzt offen.']]},
- {id:'r5',need:()=>doneI('sternwarte')&&(S.rv||{}).w>=4,t:'Rivale',n:'Seite an Seite',goal:'Besiege den Frostkönig im Eispalast (Stadttor West).',l:[['leo','Ein letzter Kampf, bevor wir zum Frostkönig gehen. Volle Kraft!']],rival:5},
+  ['team','Das ist unser Plan: Fragen richtig beantworten! Der Waldpfad ganz im Norden führt jetzt zum Palast.']]},
+ {id:'r5',need:()=>doneI('sternwarte')&&(S.rv||{}).w>=4,t:'Rivale',n:'Seite an Seite',goal:'Besiege den Frostkönig im Eispalast (Waldpfad ganz im Norden des Schulwalds).',l:[['leo','Ein letzter Kampf, bevor wir zum Frostkönig gehen. Volle Kraft!']],rival:5},
  {id:'a6',need:()=>doneI('palast'),t:'Finale',n:'Frohe Weihnachten!',goal:'Geschafft! Starte ein neues Schuljahr, sammle Lehrkräfte und knack die Bestenliste.',l:[
   ['erz','Der Frostkönig zerfällt zu Schnee. Die Eiszapfen tauen, die Heizung springt an.'],
   ['leo','Danke, Leute. Und ja: Ich lerne jetzt für die Geschichtsarbeit. 1789, versprochen!'],
@@ -4092,7 +4092,7 @@ openStoryLog=function(){const d=document.createElement('div');d.className='modal
 rivalPending=function(){S.rv=S.rv||{w:0};if(S.rv.pend)return S.rv.pend;if(sSeen().a6&&(S.year||1)>(S.rv.lastY||1))return S.rv.w+1;return 0;};
 RIVAL_FOES.push(['Leos Frost-Phönix','🐦‍🔥','Lesezeichen-Fledermaus','hue-rotate(160deg) saturate(2) brightness(1.2) drop-shadow(0 0 12px #4ad6ff)']);
 RV_WIN.splice(3,0,['leo','Okay, okay – ihr seid bereit. Ab in die Sternwarte!'],['leo','… Ihr seid wirklich unglaublich. Dann los – gemeinsam in den Eispalast!']);
-const curGoal=()=>{const seen=sSeen();const done=STORY.filter(c=>seen[c.id]);return done.length?done[done.length-1].goal:STORY[0].goal;};
+const curGoal=()=>{if(typeof gateGoal==='function'){const gg=gateGoal();if(gg)return gg;}const seen=sSeen();const done=STORY.filter(c=>seen[c.id]);return done.length?done[done.length-1].goal:STORY[0].goal;};
 const _f7rh9=renderHub;renderHub=function(m){_f7rh9(m);const p=$('#f6-st');if(p){const seen=sSeen();p.textContent=`📖 ${STORY.filter(c=>seen[c.id]).length}/${STORY.length}`;}
  const mw=document.querySelector('.mapwrap');const g=curGoal(),rp=rivalPending()&&S.team.some(m=>m.hp>0);const key=(rp?'rv':'')+g;if(mw&&g&&MAPID==='world'&&S.goalHid===key){mw.insertAdjacentHTML('beforeend',`<button class="goal7min" id="goal7" title="Ziel anzeigen">${rp?'⚔️':'🎯'}</button>`);$('#goal7').onclick=()=>{sfx('click');S.goalHid=null;save();renderHub();};}
  else if(mw&&g&&MAPID==='world'){mw.insertAdjacentHTML('beforeend',rp?`<button class="goal7 rv7" id="goal7">⚔️ <b>Leo wartet auf dich!</b> Hier tippen, um den Rivalenkampf zu starten.</button>`:`<button class="goal7" id="goal7">🎯 <b>Ziel:</b> ${g}</button>`);$('#goal7').insertAdjacentHTML('beforeend','<span class="g7x" id="g7x" title="Ziel ausblenden">✕</span>');$('#goal7').onclick=e=>{if(e.target.id==='g7x'){e.stopPropagation();sfx('click');S.goalHid=key;save();renderHub();return;}sfx('click');rp?openRival():openStoryLog();};}};
@@ -4431,6 +4431,380 @@ updateZonePanel=function(){const el=$('#zonePanel');if(!el||!S)return;const z=zo
   fs:`${Math.min(w,WINS_NEEDED)}/${WINS_NEEDED} Siege`,f:()=>fightIn(st),...(pause||{}),bl:st.boss&&S.bosses[st.boss]?'💢 Revanche':'💢 Boss',bs,b:alive&&bossOk?()=>bossIn(st):null});
  if(alive)tip('zone1');};
 showLockInfo=function(id){const I=INT[id];zpRender({title:`🔒 ${I.icon} ${I.name}`,lv:`Lv ${I.lv[0]+yearAdd()}–${I.lv[1]+yearAdd()}`,info:(I.lockTxt||'Noch verschlossen.').replace(/<[^>]+>/g,''),fs:'erst in ein Gebiet gehen',bs:'kein Boss hier'});};
+/* ================= QUIZ 4: weitere Fachfragen ================= */
+const QADD4={
+Englisch:[
+['Which sentence is correct?',['She doesn’t like coffee.','She don’t like coffee.','She not like coffee.','She doesn’t likes coffee.']],
+['„Since“ or „for“? „I have known her ___ ten years.“',['for','since','from','during']],
+['Future with „going to“ is used for …',['plans and intentions','finished actions','habits in the past','general truths']],
+['Which word is a conjunction?',['because','quickly','beautiful','under']],
+['Plural of „child“:',['children','childs','childrens','childes']],
+['„Who“ or „which“? „The girl ___ lives next door is nice.“',['who','which','whose','what']],
+['Past progressive: „While I ___ TV, the phone rang.“',['was watching','watched','am watching','have watched']],
+['Which is a modal verb?',['must','make','mind','meet']],
+['The opposite of „always“:',['never','often','usually','sometimes']],
+['„Neither … nor“ means …',['weder … noch','entweder … oder','sowohl … als auch','nicht nur … sondern auch']],
+['Which statement about the USA is true?',['It has 50 states.','Its capital is New York.','It became independent in 1876.','It has 48 states.']],
+['A „cover letter“ is …',['a letter that comes with a job application','a postcard','a letter to a friend','a bill']]],
+Geschichte:[
+['Was war die Weimarer Republik?',['die erste deutsche Demokratie (1918/19–1933)','das Kaiserreich','die DDR','ein Staat nach 1990']],
+['Wer war der erste Reichspräsident der Weimarer Republik?',['Friedrich Ebert','Paul von Hindenburg','Gustav Stresemann','Otto von Bismarck']],
+['Was ermöglichte das Ermächtigungsgesetz 1933?',['Gesetze ohne Zustimmung des Reichstags','freie Wahlen','die Gründung der UNO','den Bau der Autobahnen']],
+['Was waren die Nürnberger Gesetze (1935)?',['Gesetze zur Entrechtung der Jüdinnen und Juden','Verkehrsregeln','Gesetze zur Gründung der BRD','Friedensverträge']],
+['Was bezeichnet man als „Holocaust“ / „Shoah“?',['den Völkermord an den europäischen Juden','den Ersten Weltkrieg','die Teilung Deutschlands','die Weltwirtschaftskrise']],
+['Was war die „Berliner Luftbrücke“ 1948/49?',['Versorgung West-Berlins aus der Luft','eine Brücke über die Spree','eine Flugshow','der Bau des Flughafens BER']],
+['Wann trat die BRD der NATO bei?',['1955','1949','1961','1990']],
+['Wofür erhielt Willy Brandt 1971 den Friedensnobelpreis?',['für seine Ostpolitik / Entspannungspolitik','für die Wiedervereinigung','für den Marshallplan','für das Grundgesetz']],
+['Was waren die Montagsdemonstrationen 1989?',['friedliche Proteste in der DDR, v. a. in Leipzig','Streiks in der BRD','Demonstrationen gegen den Euro','Proteste gegen Napoleon']],
+['Was bedeutet „Imperialismus“?',['Streben nach Herrschaft über andere Länder/Gebiete','Herrschaft des Volkes','Gleichheit aller Menschen','Handel ohne Zölle']],
+['Wer schrieb das „Kommunistische Manifest“ (1848)?',['Karl Marx und Friedrich Engels','Otto von Bismarck','Martin Luther','Rosa Luxemburg']],
+['Was war der Westfälische Friede 1648?',['das Ende des Dreißigjährigen Krieges','der Beginn der Reformation','die Gründung Preußens','die Entdeckung Amerikas']]],
+Mathe:[
+['Wie viele Seiten hat ein Sechseck?',['6','5','8','7']],
+['Was ist 3/4 als Prozentzahl?',['75 %','34 %','43 %','70 %']],
+['Wie heißt ein Viereck mit vier gleich langen Seiten und vier rechten Winkeln?',['Quadrat','Raute','Trapez','Drachen']],
+['Was ergibt (−3)²?',['9','−9','6','−6']],
+['Wie viele cm sind 1 m?',['100','10','1000','60']],
+['Wie viele Liter sind 1 m³?',['1000','100','10','10 000']],
+['Was ist der Kehrwert von 2/5?',['5/2','2/5','−2/5','1/5']],
+['Wie nennt man das Ergebnis einer Division?',['Quotient','Produkt','Summe','Differenz']],
+['Was ist eine Gerade durch den Ursprung mit y = m·x?',['eine proportionale Funktion','eine Parabel','eine Hyperbel','ein Kreis']],
+['Wie viele Diagonalen hat ein Quadrat?',['2','4','1','0']],
+['√81 = ?',['9','8','18','40,5']],
+['Wie viel Grad hat ein rechter Winkel?',['90°','180°','45°','100°']]],
+Biologie:[
+['Was ist das größte Organ des Menschen?',['die Haut','die Leber','das Gehirn','die Lunge']],
+['Was ist Osmose?',['Diffusion von Wasser durch eine halbdurchlässige Membran','Zellteilung','Atmung der Pflanzen','Bildung von Eiweiß']],
+['Wie heißen die Bausteine der Proteine?',['Aminosäuren','Fettsäuren','Zucker','Nukleotide']],
+['Was ist ein Virus?',['ein Krankheitserreger ohne eigenen Stoffwechsel','ein Einzeller mit Zellkern','eine Pflanzenzelle','ein Pilz']],
+['Was produzieren Pflanzen bei der Fotosynthese?',['Traubenzucker und Sauerstoff','Kohlenstoffdioxid und Wasser','Eiweiß und Stickstoff','nur Wasser']],
+['Wo wird die Nahrung hauptsächlich verdaut und aufgenommen?',['im Dünndarm','im Mund','in der Speiseröhre','im Dickdarm']],
+['Wie viele Herzkammern hat der Mensch?',['2 (plus 2 Vorhöfe)','1','3','6']],
+['Was ist Mitose?',['Zellteilung mit gleichem Erbgut','Bildung von Keimzellen','Absterben von Zellen','Wachstum von Knochen']],
+['Was ist Meiose?',['Reifeteilung zur Bildung von Keimzellen','normale Zellteilung','Verdauung','Muskelbewegung']],
+['Welche Tiergruppe atmet durch Kiemen?',['Fische','Vögel','Säugetiere','Reptilien']]],
+Sport:[
+['Wie viele Spieler*innen hat eine Fußballmannschaft auf dem Feld?',['11','10','9','12']],
+['Was ist ein „Ass“ im Tennis?',['ein direkt gewonnener Aufschlag','ein Doppelfehler','ein Netzball','ein Lob']],
+['Was gehört zum Cooldown nach dem Sport?',['lockeres Auslaufen und Dehnen','sofort duschen ohne Pause','ein Sprint','Krafttraining']],
+['Wie lang ist eine Laufbahnrunde im Stadion?',['400 m','200 m','500 m','1000 m']],
+['Was ist ein Hattrick im Fußball?',['drei Tore eines Spielers in einem Spiel','drei Ecken','drei Fouls','drei Elfmeter']],
+['Welche Disziplinen gehören zum Triathlon?',['Schwimmen, Radfahren, Laufen','Laufen, Werfen, Springen','Rudern, Laufen, Schwimmen','Reiten, Fechten, Laufen']],
+['Wie viele Sekunden hat man beim Basketball für einen Angriff (Profi)?',['24','30','10','45']],
+['Was trainiert ein Sprint vor allem?',['Schnelligkeit','Ausdauer','Beweglichkeit','Gleichgewicht']]],
+'Wirtschaft/Politik':[
+['Was ist die Exekutive?',['die ausführende Gewalt (Regierung, Verwaltung)','die gesetzgebende Gewalt','die Gerichte','die Medien']],
+['Wie viele Bundesländer hat Deutschland?',['16','15','12','20']],
+['Was ist eine Koalition?',['ein Bündnis von Parteien zur Regierungsbildung','eine Wahl','eine Steuer','ein Gericht']],
+['Was ist Angebot und Nachfrage?',['Grundprinzip der Preisbildung am Markt','eine Steuerart','ein Gesetz','eine Bank']],
+['Was ist eine Aktie?',['ein Anteil an einem Unternehmen','ein Kredit','ein Sparbuch','eine Versicherung']],
+['Wer ist Staatsoberhaupt in Deutschland?',['der Bundespräsident / die Bundespräsidentin','der Bundeskanzler / die Bundeskanzlerin','der Bundestagspräsident','der Papst']],
+['Was ist die 5-%-Hürde?',['Parteien brauchen mind. 5 % der Zweitstimmen für den Bundestag','Mindestlohn-Regel','Steuersatz','Wahlbeteiligung']],
+['Was bedeutet „Nachhaltigkeit“?',['so wirtschaften, dass auch künftige Generationen gut leben können','möglichst schnell produzieren','nur regional einkaufen','keine Steuern zahlen']],
+['Was ist ein Haushaltsplan?',['eine Übersicht über Einnahmen und Ausgaben','ein Putzplan','ein Bauplan','ein Stundenplan']],
+['Welche Organisation hat 27 Mitgliedstaaten (2025)?',['die Europäische Union','die NATO','die UNO','die G7']]],
+Deutsch:[
+['Was ist ein Adverbial der Zeit?',['eine Angabe, wann etwas passiert','ein Nomen','eine Wortart','ein Reim']],
+['Wie viele Fälle (Kasus) gibt es im Deutschen?',['4','3','5','6']],
+['In welchem Fall steht „dem Hund“?',['Dativ','Akkusativ','Genitiv','Nominativ']],
+['Was ist eine Anapher?',['Wiederholung eines Wortes am Satz- oder Versanfang','Übertreibung','Vergleich mit „wie“','Ironie']],
+['Was ist eine Kurzgeschichte typischerweise?',['kurzer Text mit offenem Anfang und Ende','langer Roman','Gedicht','Sachtext']],
+['Welche Zeitform ist „ich war gegangen“?',['Plusquamperfekt','Perfekt','Präteritum','Futur II']],
+['Wer schrieb „Die Verwandlung“?',['Franz Kafka','Thomas Mann','Friedrich Schiller','Bertolt Brecht']],
+['Was ist ein Argument in einer Erörterung?',['eine Behauptung mit Begründung und Beispiel','eine Frage','eine Zusammenfassung','ein Zitat ohne Erklärung']],
+['Welches Satzzeichen trennt Haupt- und Nebensatz?',['das Komma','der Punkt','das Fragezeichen','der Bindestrich']],
+['Was ist ein Epos / eine epische Textsorte?',['erzählender Text','Gedicht','Theaterstück','Sachtext']]],
+Französisch:[
+['Wie heißt „danke schön“?',['merci beaucoup','s’il te plaît','de rien','pardon']],
+['„Ils ___ au cinéma.“ (aller)',['vont','vais','allez','va']],
+['Wie heißt „Montag“?',['lundi','mardi','dimanche','samedi']],
+['Was bedeutet „la boulangerie“?',['die Bäckerei','die Bibliothek','die Metzgerei','die Bank']],
+['„Je m’appelle …“ bedeutet …',['Ich heiße …','Ich wohne …','Ich habe …','Ich mag …']],
+['Futur proche: „Demain, je ___ jouer au foot.“',['vais','suis','ai','fais']],
+['Wie heißt „rot“?',['rouge','bleu','vert','jaune']],
+['Welcher Artikel passt? „___ table“',['la','le','les','un']]],
+'Technik/Physik':[
+['Was ist die Einheit der Energie?',['Joule','Watt','Newton','Volt']],
+['Was passiert mit dem Volumen von Luft beim Erwärmen?',['es wird größer','es wird kleiner','es bleibt gleich','es verschwindet']],
+['Welche Farbe hat Licht mit der kürzesten Wellenlänge (sichtbar)?',['Violett','Rot','Grün','Gelb']],
+['Was ist ein Hebel?',['ein Werkzeug, das Kraft überträgt/verstärkt','eine Stromquelle','ein Thermometer','eine Linse']],
+['Was ist Schall?',['Schwingungen, die sich in einem Medium ausbreiten','Licht','Strom','Magnetismus']],
+['Was zeigt ein Kompass an?',['die Richtung des Erdmagnetfelds','die Temperatur','die Geschwindigkeit','die Uhrzeit']],
+['Welche Energieform wandelt eine Solarzelle in Strom um?',['Lichtenergie','Wärmeenergie','Bewegungsenergie','chemische Energie']],
+['Parallelschaltung: Was gilt für die Spannung?',['an allen Zweigen gleich','sie teilt sich auf','sie ist null','sie verdoppelt sich']],
+['Was ist ein Isolator?',['ein Stoff, der Strom kaum leitet','ein guter Stromleiter','eine Batterie','ein Magnet']],
+['Was ist Masse?',['Maß für die Menge an Materie (kg)','die Kraft auf einen Körper','das Volumen','die Dichte']]],
+Geographie:[
+['Wie heißt die Hauptstadt von Schleswig-Holstein?',['Kiel','Lübeck','Flensburg','Neumünster']],
+['Welche Meere grenzen an Schleswig-Holstein?',['Nordsee und Ostsee','nur Ostsee','Mittelmeer und Nordsee','Atlantik und Ostsee']],
+['Was sind Gezeiten?',['Ebbe und Flut','Jahreszeiten','Windrichtungen','Erdbeben']],
+['Größter Kontinent der Erde?',['Asien','Afrika','Nordamerika','Europa']],
+['Was ist der Äquator?',['der größte Breitenkreis, teilt Nord- und Südhalbkugel','ein Längengrad durch London','ein Gebirge','ein Fluss']],
+['Wie heißt der längste Fluss der Erde (meist genannt)?',['Nil','Amazonas','Donau','Mississippi']],
+['Was ist ein Vulkan?',['eine Öffnung, aus der Magma austritt','ein Gletscher','eine Wüste','ein Fluss']],
+['Was ist eine Endmoräne?',['von Gletschern abgelagerter Schuttwall','ein See','ein Fluss','eine Küste']],
+['Welche Landschaft prägt große Teile Schleswig-Holsteins?',['Marsch, Geest und Östliches Hügelland','Hochgebirge','Wüste','Regenwald']],
+['Was ist Urbanisierung?',['Verstädterung – Wachstum der Städte','Abholzung','Wüstenbildung','Bergbau']]],
+Spanisch:[
+['Wie heißt „Danke“?',['gracias','por favor','de nada','hola']],
+['„Nosotros ___ alemanes.“ (ser)',['somos','estamos','son','sois']],
+['Wie heißt „Wasser“?',['el agua','el pan','la leche','el zumo']],
+['Was bedeutet „la playa“?',['der Strand','die Stadt','das Meer','der Platz']],
+['Wie heißt „rot“?',['rojo','azul','verde','amarillo']],
+['„Voy a ___ al cine.“ – welche Form?',['ir','voy','va','iré']],
+['Wie heißt „Sonntag“?',['domingo','lunes','sábado','viernes']],
+['Was bedeutet „¿Qué tal?“',['Wie geht’s?','Was kostet das?','Wo ist …?','Wie spät ist es?']]]};
+for(const k in QADD4){QUIZ[k]=QUIZ[k]||[];QADD4[k].forEach(q=>{if(!QUIZ[k].some(o=>o[0]===q[0]))QUIZ[k].push(q);});}
+/* ================= FEATURES 8: härtere Kämpfe · Kraftaura · Auftragsbrett · Shop-Vorräte · Unique-Skills · Erfolge ================= */
+const teamMaxLv=()=>S&&S.team&&S.team.length?Math.max(...S.team.map(m=>m.lvl)):1;
+/* ---------- 1. Stärkere Gegner (besonders bei hohen Leveln) ---------- */
+const _f8mk=mkEnemy;mkEnemy=function(d,lvl){const e=_f8mk(d,lvl);const L=teamMaxLv(),hi=Math.max(0,L-10);
+ const gap=Math.max(0,L-lvl-3),gm=1+gap*.04;
+ const m=(1.15+hi*.016+hi*hi*.0004)*gm,ma=(1.1+hi*.012+hi*hi*.0002)*(1+gap*.025),md=1.06+hi*.01;
+ e.maxhp=Math.round(e.maxhp*m*(e.boss||d.boss?1.12+hi*.004:1));e.hp=e.maxhp;e.atk=Math.round(e.atk*ma*(d.boss?1.06:1));e.def=Math.round(e.def*md);
+ if(hi>=5)e.spd=Math.round(e.spd*(1+Math.min(.2,hi*.008)));return e;};
+/* Typen werden mit steigendem Level wichtiger: Vorteil stärker, Nachteil schwächer */
+const _f8tm=typeMult;typeMult=function(a,d){const r=_f8tm(a,d);if(r===1)return 1;const k=Math.max(0,Math.min(1,(teamMaxLv()-12)/22));return r>1?r+.35*k:r-.2*k;};
+
+/* ---------- 2. Kraftaura der Zwischenbosse ---------- */
+Object.assign(EMOVES,{au_sprache:{name:'Wortgewitter-Aura',kind:'multi',power:21,min:3,max:5,cd:3,type:'sprache'},au_wissenschaft:{name:'Formel-Überladung',kind:'dmg',power:125,cd:3,type:'wissenschaft'},
+ au_gesellschaft:{name:'Demo-Druckwelle',kind:'stun',power:55,chance:55,cd:4,type:'gesellschaft'},au_neutral:{name:'Kraftentladung',kind:'drain',power:95,ratio:45,cd:3,type:'neutral'}});
+Object.assign(FXH,{au_sprache:{g:['⚡','🔤','💥'],c:'#ffd23f',size:26},au_wissenschaft:{g:['⚡','🧪','💥'],c:'#7dffb0',size:26},au_gesellschaft:{g:['⚡','📢','💥'],c:'#ff9a3d',size:26},au_neutral:{g:['⚡','✨','💥'],c:'#c9a6ff',size:26}});
+(()=>{const st=document.createElement('style');st.textContent='.aurabanner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:30;font-family:"Russo One";font-size:30px;color:#ffd23f;text-shadow:0 0 12px #ffb000,0 3px 0 #7a4a00;animation:pop .4s ease-out;white-space:nowrap;pointer-events:none}#esp.aura{filter:drop-shadow(0 0 10px #ffd23f) drop-shadow(0 0 22px #ff9a00)!important}';document.head.appendChild(st);})();
+async function kraftaura(){const e=B.enemy;B.aura=1;const tk=EMOVES['au_'+e.type]?'au_'+e.type:'au_neutral';e.moves=[...e.moves,tk];e.atk=Math.round(e.atk*1.15);e.st.def=Math.min(6,(e.st.def||0)+1);
+ const g=Math.round(e.maxhp*.08);e.hp=Math.min(e.maxhp,e.hp+g);const a=document.querySelector('.arena'),es=$('#esp');if(es)es.classList.add('aura');sfx('bossIntro');
+ if(a){a.insertAdjacentHTML('beforeend','<div class="aurabanner">⚡ KRAFTAURA!</div>');setTimeout(()=>{const r=a.querySelector('.aurabanner');if(r)r.remove();},1700);}
+ if(document.getElementById('fx')){const T=fxPos(e);flash('#ffd23f',500,.45);shake(12,600);for(let i=0;i<3;i++)P({kind:'ring',x:T.x,y:T.y,size:8,grow:6,max:26,lw:6,color:'#ffd23f',delay:i*6});burst(T,{color:'#ffd23f',glyphs:['⚡','✨'],n:26,speed:8});}
+ renderBattle();await say(`⚡ ${e.name} lädt eine Kraftaura auf! +${g} HP, Angriff und Verteidigung steigen – neue Attacke: ${EMOVES[tk].name}!`);}
+const _f8cf=checkFaint;checkFaint=async function(){const r=await _f8cf();if(!r&&B&&!B.over&&(B.boss||B.enemy.elite)&&!B.aura&&B.enemy.hp>0&&B.enemy.hp<=B.enemy.maxhp*.72&&B.enemy.hp>B.enemy.maxhp*.5)await kraftaura();return r;};
+const _f8rb=renderBattle;renderBattle=function(){_f8rb();if(B&&B.aura){const es=$('#esp');if(es)es.classList.add('aura');}};
+
+/* ---------- 3. Neue Ausrüstung + Vorräte im Hausmeister-Shop ---------- */
+Object.assign(ITEMS,{lupe:{i:'🔍',n:'Lupe',d:'+20 % Schaden bei Typvorteil'},regenschirm:{i:'☂️',n:'Regenschirm',d:'−12 % erlittener Schaden'},namensschild:{i:'🪪',n:'Namensschild',d:'+6 % Angriff, Verteidigung und Tempo'},
+ kreidebox:{i:'📦',n:'Kreidebox',d:'+15 % Kreide pro Sieg (stapelbar im Team)'},lernbuch:{i:'📗',n:'Lernbuch',d:'+12 % EP pro Sieg (stapelbar im Team)'}});
+const _f8mf=mkFighter;mkFighter=function(m){const f=_f8mf(m);if(f.item==='namensschild')['atk','def','spd'].forEach(k=>f[k]=Math.round(f[k]*1.06));return f;};
+const _f8cd=calcDmg;calcDmg=function(u,t,power,type){const r=_f8cd(u,t,power,type);if(B&&u!==B.enemy){if(u.item==='lupe'&&r.tm>1)r.v=Math.round(r.v*1.2);if(r.tm>1){S.stats.tadv=(S.stats.tadv||0)+1;if(!B.tadvC){B.tadvC=1;}Q8.ev('tadv');}}
+ if(B&&t!==B.enemy&&t.item==='regenschirm')r.v=Math.max(1,Math.round(r.v*.88));return r;};
+const SUP={energie:{i:'🍫',n:'Energieriegel',d:'Nächste 3 Kämpfe: ganzes Team startet mit Angriff +1',p:140},brille:{i:'🥽',n:'Schutzbrille',d:'Nächste 3 Kämpfe: ganzes Team startet mit Schild (15 % HP)',p:140},
+ lernzettel:{i:'📄',n:'Lernzettel',d:'Nächste 3 Siege: +30 % EP',p:180},klee:{i:'🍀',n:'Kleeblatt',d:'Nächste 3 Siege: +40 % Kreide',p:160},joker:{i:'🃏',n:'Joker',d:'Sofort +1 Joker (50:50 im Quiz)',p:200},
+ espresso:{i:'☕',n:'Doppel-Espresso',d:'Nächster Kampf: ganzes Team startet mit Tempo +2',p:90}};
+const supS=()=>{S.sup=S.sup||{};return S.sup;};
+const _f8sb=startBattle;startBattle=function(o){_f8sb(o);if(!B||!B.f)return;const s=supS();let used=[];
+ if(s.energie>0){B.f.forEach(f=>f.st.atk=Math.min(6,f.st.atk+1));s.energie--;used.push('🍫');}if(s.brille>0){B.f.forEach(f=>f.shield=Math.max(f.shield||0,Math.round(f.maxhp*.15)));s.brille--;used.push('🥽');}
+ if(s.espresso>0){B.f.forEach(f=>f.st.spd=Math.min(6,f.st.spd+2));s.espresso--;used.push('☕');}if(used.length){save();setTimeout(()=>{try{qPop(`${used.join(' ')} Vorräte aktiv!`);}catch(e){}},600);}};
+const _f8win=win;win=async function(){const s=supS();const cnt=k=>S.team.filter(m=>m.item===k).length;let xm=1+.12*cnt('lernbuch'),km=1+.15*cnt('kreidebox');
+ if(s.lernzettel>0){xm+=.3;s.lernzettel--;}if(s.klee>0){km+=.4;s.klee--;}window.XPM=xm;window.KRM=km;
+ const e=B.enemy,info={type:e.type,boss:!!B.boss,elite:!!e.elite,map:MAPID,noKO:B.f.every((f,i)=>!B.used.has(i)||f.hp>0),used:B.used.size,lv:e.lvl,aura:!!B.aura,rival:!!(B.station&&B.station.rival),pw:!!(B.station&&B.station.pw)};
+ try{await _f8win();}finally{window.XPM=1;window.KRM=1;}
+ if(info.boss&&info.noKO)S.stats.bossNoKO=(S.stats.bossNoKO||0)+1;if(info.aura)S.stats.auraWin=(S.stats.auraWin||0)+1;
+ Q8.ev('win',info);uniqCheck();save();};
+
+/* ---------- 4. Auftragsbrett (Nebenquests mit echten Aufgaben) ---------- */
+const QDEF=[
+ ['q_warm','🏃','Hausmeister','Warmlaufen','Gewinne 5 Kämpfe.','win',5,null,{kr:120,it:1}],
+ ['q_typ','🎯','Sekretariat','Typ-Training','Triff 12× mit Typvorteil (grünes „sehr effektiv“).','tadv',12,null,{kr:100,jk:2}],
+ ['q_mathe','📐','Frau Mensa','Mathe-Nachhilfe','Beantworte 8 Mathe-Fragen richtig.','quiz',8,{subj:['Mathe']},{kr:120,it:1}],
+ ['q_sprach','🗣️','Austauschschülerin Emma','Vokabeltest','Beantworte 10 Fragen in Englisch, Französisch oder Spanisch richtig.','quiz',10,{subj:['Englisch','Französisch','Spanisch']},{kr:130,jk:1,it:1}],
+ ['q_gesch','🏛️','Stadtarchivarin','Zeitreise','Beantworte 8 Geschichtsfragen richtig.','quiz',8,{subj:['Geschichte']},{kr:120,it:1}],
+ ['q_noko','🩹','Schulsanitäter','Ohne Verletzte','Gewinne 3 Kämpfe, ohne dass eine Lehrkraft K.O. geht.','win',3,{noKO:1},{kr:150,it:1}],
+ ['q_kiste','🗝️','Hausmeister','Schatzsucher','Öffne 2 Truhen (in Gebäuden oder Spezialräumen).','chest',2,null,{kr:150,jk:1}],
+ ['q_serie','🔥','Quizmaster','Heiße Serie','Erreiche eine Wissens-Serie von 6 richtigen Antworten.','streak',6,null,{kr:140,it:1}],
+ ['q_team','🤝','Schulleitung','Teamwork','Gewinne einen Kampf, in dem 3 verschiedene Lehrkräfte gekämpft haben.','win',1,{used:3},{kr:160,it:1}],
+ ['q_nawi','🔬','Frau Kittel','Forschungsauftrag','Beantworte 10 Fragen in Biologie, Physik oder Geographie richtig.','quiz',10,{subj:['Biologie','Technik/Physik','Geographie']},{kr:150,it:1}],
+ ['q_elite','⭐','Sportlehrer-Stammtisch','Elite-Jagd','Besiege 2 Elite-Gegner (golden leuchtend).','win',2,{elite:1},{kr:200,it:1,jk:1}],
+ ['q_spr','📚','Bibliothek','Wortgewaltig','Besiege 6 Gegner vom Typ Sprache.','win',6,{type:'sprache'},{kr:160,it:1}],
+ ['q_wiss','🧪','Chemiesammlung','Experimentierfreude','Besiege 6 Gegner vom Typ Wissenschaft.','win',6,{type:'wissenschaft'},{kr:160,it:1}],
+ ['q_ges','🗳️','Schülervertretung','Demokratie-Tag','Besiege 6 Gegner vom Typ Gesellschaft.','win',6,{type:'gesellschaft'},{kr:160,it:1}],
+ ['q_deutsch','✍️','Schülerzeitung','Redaktionsschluss','Beantworte 8 Deutsch-Fragen richtig.','quiz',8,{subj:['Deutsch']},{kr:130,it:1}],
+ ['q_boss','💢','Hausmeister','Aufräumen!','Besiege 2 Bosse.','win',2,{boss:1},{kr:250,it:2}],
+ ['q_shop','🛒','Kiosk','Stammkundschaft','Kaufe 2 Dinge im Hausmeister-Shop.','shop',2,null,{kr:120,jk:1}],
+ ['q_hard','🧗','Leo','Mutprobe','Besiege einen Gegner, der mindestens 3 Level über deiner stärksten Lehrkraft liegt.','win',1,{hard:3},{kr:220,it:2}],
+ ['q_wiwi','💶','Schülerfirma','Bilanz ziehen','Beantworte 8 Fragen in Wirtschaft/Politik richtig.','quiz',8,{subj:['Wirtschaft/Politik']},{kr:130,it:1}],
+ ['q_aura','⚡','Physik-AG','Aura-Brecher','Besiege 2 Gegner, nachdem sie ihre Kraftaura aktiviert haben.','win',2,{aura:1},{kr:260,it:2,jk:1}],
+ ['q_markt','🎄','Glühweinbude (alkoholfrei!)','Marktaufsicht','Gewinne 5 Kämpfe auf dem Großen Weihnachtsmarkt.','win',5,{map:'wmarkt'},{kr:300,it:2}],
+ ['q_quiz30','🎓','Schulleitung','Wandelndes Lexikon','Beantworte insgesamt 30 Fragen richtig.','quiz',30,null,{kr:250,it:2,jk:2}],
+ ['q_perf','🛡️','Schulsanitäter','Perfekter Bosskampf','Besiege einen Boss, ohne dass eine Lehrkraft K.O. geht.','win',1,{boss:1,noKO:1},{kr:300,it:2}],
+ ['q_eis','⛸️','Eismeisterin','Glatteis-Patrouille','Gewinne 5 Kämpfe auf der Eisbahn.','win',5,{map:'eisbahn'},{kr:350,it:2}],
+ ['q_marathon','🏅','Sportlehrer-Stammtisch','Marathon','Gewinne 40 Kämpfe.','win',40,null,{kr:400,it:3,jk:2}],
+ ['q_stern','🔭','Astronomie-AG','Sternstunde','Gewinne 5 Kämpfe in der Alten Sternwarte.','win',5,{map:'sternwarte'},{kr:400,it:2}],
+ ['q_serie10','🌟','Quizmaster','Feuerwerk','Erreiche eine Wissens-Serie von 10.','streak',10,null,{kr:350,it:2,jk:2}],
+ ['q_palast','🏰','Hausmeister','Eiszeit beenden','Gewinne 5 Kämpfe im Eispalast.','win',5,{map:'palast'},{kr:500,it:3}]];
+const QSLOTS=4;
+const Q8={st(){S.q8=S.q8||{done:0,p:{},c:{}};return S.q8;},
+ active(){const s=this.st();return QDEF.filter(q=>!s.c[q[0]]).slice(0,QSLOTS);},
+ ev(kind,info){if(!S)return;const s=this.st();this.active().forEach(q=>{const [id,,, ,,k,n,f]=q;if(k!==kind||(s.p[id]||0)>=n)return;let ok=true;
+   if(kind==='win'&&f){if(f.noKO&&!info.noKO)ok=false;if(f.elite&&!info.elite)ok=false;if(f.boss&&!info.boss)ok=false;if(f.type&&info.type!==f.type)ok=false;if(f.used&&info.used<f.used)ok=false;if(f.map&&info.map!==f.map)ok=false;if(f.aura&&!info.aura)ok=false;if(f.hard&&info.lv<teamMaxLv()+f.hard)ok=false;}
+   if(kind==='quiz'&&f&&f.subj&&!f.subj.includes(info))ok=false;if(!ok)return;
+   if(kind==='streak'){s.p[id]=Math.max(s.p[id]||0,info);}else s.p[id]=(s.p[id]||0)+1;
+   if((s.p[id]||0)>=n){s.p[id]=n;try{qPop(`📋 Auftrag erfüllt: ${q[1]} ${q[3]} – Belohnung abholen!`,'linear-gradient(90deg,#1f8a4c,#2a62b8)');}catch(e){}}});save();},
+ ready(){const s=this.st();return this.active().filter(q=>(s.p[q[0]]||0)>=q[6]).length;}};
+function q8Reward(q){const r=q[8],L=[];if(r.kr){S.kreide+=r.kr;L.push(`+${r.kr} Kreide 🖍️`);}if(r.jk){addJoker(r.jk);L.push(`+${r.jk} 🃏 Joker`);}for(let i=0;i<(r.it||0);i++){const k=giveItem();L.push(`${ITEMS[k].i} ${ITEMS[k].n}`);}return L;}
+function openQBoard8(msg){const s=Q8.st(),act=Q8.active(),left=QDEF.length-Object.keys(s.c).length-act.length;const d=document.createElement('div');d.className='modal';
+ d.innerHTML=`<div class="card modalcard reveal"><h3 style="margin-top:0">📋 Auftragsbrett</h3><div class="small mut">Erledige Aufträge für Kreide, Joker und Gegenstände. ${s.done}/${QDEF.length} erledigt${left>0?` · ${left} weitere warten`:''}.</div>${msg?`<div class="msg ok" style="margin-top:8px">${msg}</div>`:''}
+ <div style="max-height:58vh;overflow:auto;margin-top:8px">${act.length?act.map(q=>{const p=s.p[q[0]]||0,done=p>=q[6],r=q[8];const rw=[r.kr?`${r.kr} 🖍️`:'',r.jk?`${r.jk} 🃏`:'',r.it?`${r.it} 🎒`:''].filter(Boolean).join(' · ');
+  return `<div class="itemrow" style="align-items:flex-start;${done?'border-color:#2ecc71;box-shadow:0 0 0 2px rgba(46,204,113,.25)':''}"><span class="ic">${q[1]}</span><div style="flex:1;min-width:0"><b>${q[3]}</b> <small class="mut">· ${q[2]}</small><div class="small" style="margin:2px 0">${q[4]}</div>
+  <div style="height:7px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden;margin:4px 0"><i style="display:block;height:100%;width:${Math.round(100*p/q[6])}%;background:${done?'#2ecc71':'var(--gold)'}"></i></div><div class="small mut">${p}/${q[6]} · Belohnung: ${rw}</div></div>
+  ${done?`<button class="btn sm gold" data-claim="${q[0]}">Abholen</button>`:''}</div>`;}).join(''):'<div class="msg ok">🏆 Alle Aufträge erledigt! Du bist eine Legende der Schule.</div>'}</div>
+ <button class="btn ghost" style="width:100%;margin-top:10px" data-x>Schließen</button></div>`;document.body.appendChild(d);d.querySelector('[data-x]').onclick=()=>{d.remove();if($('#zonePanel'))renderHub();};
+ d.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{const q=QDEF.find(x=>x[0]===b.dataset.claim);if(!q||s.c[q[0]])return;s.c[q[0]]=1;s.done++;const L=q8Reward(q);sfx('levelup');uniqCheck();save();d.remove();openQBoard8(`✔ ${q[3]} erledigt! ${L.join(' · ')}`);});}
+/* Quiz- und Serien-Fortschritt */
+let LASTQS8=null;const _f8pq=pickQ;pickQ=function(subj){const r=_f8pq(subj);if(r&&r.s)LASTQS8=r.s;return r;};
+document.addEventListener('click',e=>{const b=e.target.closest('.qopt');if(!b||b.dataset.q8)return;b.dataset.q8=1;setTimeout(()=>{if(!S)return;const ok=!b.classList.contains('wrong');if(ok){Q8.ev('quiz',LASTQS8);Q8.ev('streak',S.qstreak||0);uniqCheck();}},30);},true);
+const _f8oc=openChest;openChest=function(id){const c=S.stats.chest||0;_f8oc(id);if((S.stats.chest||0)>c)Q8.ev('chest');};
+const _f8oic=openIntChest;openIntChest=function(){const c=S.stats.chest||0;_f8oic();if((S.stats.chest||0)>c)Q8.ev('chest');};
+
+/* ---------- 5. Unique-Skills (nur durch besondere Leistungen) ---------- */
+const UNIQ=[
+ ['u_blitz','Geistesblitz','dmg',{power:110},4,'Erreiche eine Wissens-Serie von 12.',()=>(S.qbest||0)>=12,'Ein Gedanke, so hell wie ein Blitz.'],
+ ['u_vet','Veteranen-Hagel','multi',{power:26,min:3,max:5},3,'Gewinne 150 Kämpfe.',()=>(S.wins||0)>=150,'Hundertfünfzig Siege – jeder Treffer sitzt.'],
+ ['u_unant','Unantastbar','shield',{pct:45},5,'Besiege 3 Bosse, ohne dass eine Lehrkraft K.O. geht.',()=>(S.stats.bossNoKO||0)>=3,'Nichts und niemand kommt durch.'],
+ ['u_quest','Auftrags-Ass','drain',{power:90,ratio:60},4,'Erledige 10 Aufträge am Auftragsbrett.',()=>(Q8.st().done||0)>=10,'Wer viel hilft, bekommt viel zurück.'],
+ ['u_typ','Typ-Meister','percent',{pct:30},4,'Triff 150× mit Typvorteil.',()=>(S.stats.tadv||0)>=150,'Der richtige Typ zur richtigen Zeit.'],
+ ['u_aura','Aura-Bruch','dmg',{power:135},5,'Besiege 8 Gegner, nachdem sie ihre Kraftaura aktiviert haben.',()=>(S.stats.auraWin||0)>=8,'Die Aura zerspringt wie Glas.'],
+ ['u_frost','Ewige Eiszeit','stun',{power:65,chance:85},5,'Besiege den Frostkönig.',()=>!!(S.bigrew&&S.bigrew.frostkoenig),'Die Macht des Frostkönigs – jetzt auf deiner Seite.']];
+Object.keys(CLASSES).forEach(c=>{UNIQ.forEach(([id,name,kind,ex,cd,how,,desc])=>{SKILLS[`${id}__${c}`]={cls:c,name,kind,cd,desc,unlockable:false,room:true,uniq:how,type:CLASSES[c].type,...ex};});});
+function uniqSync(){S.uniq=S.uniq||{};Object.keys(S.uniq).forEach(id=>Object.keys(S.unlocked||{}).forEach(c=>{const k=`${id}__${c}`;if(SKILLS[k]&&!S.unlocked[c].includes(k))S.unlocked[c].push(k);}));}
+function uniqCheck(){if(!S||!S.unlocked)return;S.uniq=S.uniq||{};const nw=UNIQ.filter(u=>!S.uniq[u[0]]&&u[6]());if(!nw.length)return;nw.forEach(u=>S.uniq[u[0]]=1);uniqSync();save();
+ setTimeout(()=>{if(document.querySelector('.modal'))return toastSafe(`🌟 Unique-Skill freigeschaltet: ${nw.map(u=>u[1]).join(', ')}!`);const d=document.createElement('div');d.className='modal';
+  d.innerHTML=`<div class="card modalcard reveal" style="text-align:center;border:2px solid #ffd23f;box-shadow:0 0 30px rgba(255,210,63,.5)"><div style="font-size:54px">🌟</div><h3 style="margin:4px 0">Unique-Skill freigeschaltet!</h3>
+  ${nw.map(u=>`<div class="msg ok" style="margin:6px 0"><b>${u[1]}</b><div class="small">${u[7]} · für <b>alle</b> Lehrkräfte lernbar</div></div>`).join('')}<div class="small mut">Im 🎒 Team ausrüsten. Unique-Skills gibt es nur durch besondere Leistungen.</div>
+  <button class="btn big gold" style="margin-top:10px">Wow!</button></div>`;document.body.appendChild(d);sfx('levelup');d.querySelector('button').onclick=()=>d.remove();},1200);}
+const _f8sr=skillRow;skillRow=function(id,col,btn,locked){const k=SKILLS[id];if(!k||!k.uniq)return _f8sr(id,col,btn,locked);
+ if(locked||/Spezialraum/.test(btn||''))btn=`<span class="small" style="color:#ffd23f;max-width:120px;display:inline-block;text-align:right">🌟 ${k.uniq}</span>`;
+ return _f8sr(id,col,btn,locked).replace('🚪 ','<span style="background:linear-gradient(90deg,#ffd23f,#ff7bd5,#5cc8ff);color:#1a1440;font-size:10px;font-weight:900;padding:1px 6px;border-radius:6px;margin-right:4px">UNIQUE</span>');};
+
+/* ---------- 6. Mehr Erfolge ---------- */
+[[10000,'📈','Punktesammler*in'],[50000,'💹','Punkte-Profi'],[100000,'💯','Sechsstellig!'],[250000,'🚀','Viertelmillion'],[500000,'🌠','Halbe Million'],[1000000,'👑','Punktemillionär*in']].forEach(([n,i,t],j)=>ACH.push([`pts${n}`,i,t,`Erreiche ${n.toLocaleString('de-DE')} Punkte`,()=>(S.score||0)>=n,[100,200,300,500,800,1500][j]]));
+[[25,'🥉','Aufgewärmt'],[50,'🥈','Kampferprobt'],[100,'🥇','Hundert Siege'],[250,'🏆','Unaufhaltsam'],[500,'🎖️','Schulheld*in'],[1000,'🏛️','Legende der HBS']].forEach(([n,i,t],j)=>ACH.push([`wins${n}`,i,t,`Gewinne ${n} Kämpfe`,()=>(S.wins||0)>=n,[100,150,250,400,700,1200][j]]));
+ACH.push(['elite10','✨','Elite-Jäger*in','Besiege 10 Elite-Gegner',()=>(S.stats.elite||0)>=10,300],['elite50','💫','Elite-Schreck','Besiege 50 Elite-Gegner',()=>(S.stats.elite||0)>=50,800],
+ ['aura1','⚡','Aura-Brecher*in','Besiege einen Gegner mit aktiver Kraftaura',()=>(S.stats.auraWin||0)>=1,150],['aura10','🌩️','Gewittermeister*in','Besiege 10 Gegner mit aktiver Kraftaura',()=>(S.stats.auraWin||0)>=10,500],
+ ['q5','📋','Hilfsbereit','Erledige 5 Aufträge',()=>(Q8.st().done||0)>=5,200],['q15','📜','Auftragsprofi','Erledige 15 Aufträge',()=>(Q8.st().done||0)>=15,500],['qall','🗂️','Alles erledigt','Erledige alle Aufträge',()=>(Q8.st().done||0)>=QDEF.length,1500],
+ ['tadv50','🎯','Typ-Kenner*in','Triff 50× mit Typvorteil',()=>(S.stats.tadv||0)>=50,200],['nokob','🛡️','Unverwundbar','Besiege einen Boss ohne K.O.',()=>(S.stats.bossNoKO||0)>=1,300],
+ ['uniq1','🌟','Einzigartig','Schalte einen Unique-Skill frei',()=>Object.keys(S.uniq||{}).length>=1,300],['uniqall','🌈','Sammlung komplett','Schalte alle Unique-Skills frei',()=>Object.keys(S.uniq||{}).length>=UNIQ.length,2000],
+ ['shop5','🛍️','Shoppingtour','Kaufe 5 Dinge im Hausmeister-Shop',()=>(S.stats.shop||0)>=5,150]);
+
+/* ---------- 7. UI: Shop-Vorräte im Team-Menü, Auftragsbrett auf der Karte ---------- */
+const _f8rt=renderTeam;renderTeam=function(msg){_f8rt(msg);const app=$('#app');if(!app||!S)return;const s=supS();const sum=document.querySelector('details summary');const det=sum&&sum.closest('details');if(!det)return;
+ det.insertAdjacentHTML('beforeend',`<h3 style="margin:14px 0 4px">🧺 Vorräte (wirken automatisch)</h3><div class="small mut">Aktiv: ${Object.entries(s).filter(([k,n])=>n>0&&SUP[k]).map(([k,n])=>`${SUP[k].i} ${n}×`).join(' · ')||'nichts'}</div>
+ ${Object.entries(SUP).map(([k,it])=>`<div class="itemrow"><span class="ic">${it.i}</span><div style="flex:1"><b>${it.n}</b><div class="small mut">${it.d}</div></div><button class="btn sm gold" style="animation:none" data-sup="${k}" ${S.kreide>=it.p?'':'disabled'}>${it.p} 🖍️</button></div>`).join('')}`);
+ det.querySelectorAll('[data-sup]').forEach(b=>b.onclick=()=>{const k=b.dataset.sup,it=SUP[k];if(S.kreide<it.p)return;if(k==='joker'&&(S.joker||0)>=JOKER_MAX)return renderTeam('🃏 Du hast schon die maximale Anzahl Joker.');S.kreide-=it.p;
+  if(k==='joker')addJoker(1);else if(k==='lernzettel'||k==='klee'||k==='energie'||k==='brille')s[k]=(s[k]||0)+3;else s[k]=(s[k]||0)+1;S.stats.shop=(S.stats.shop||0)+1;Q8.ev('shop');sfx('levelup');save();renderTeam(`🛒 ${it.i} ${it.n} gekauft (−${it.p} Kreide).`);setTimeout(()=>{const dd=document.querySelector('details');if(dd)dd.open=true;},0);});
+ det.querySelectorAll('[data-buyi]').forEach(b=>b.addEventListener('click',()=>{S.stats.shop=(S.stats.shop||0)+1;Q8.ev('shop');},true));};
+(()=>{const st=document.createElement('style');st.textContent='.brd8{position:absolute;right:8px;top:8px;z-index:4;width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,210,63,.6);background:rgba(12,14,34,.85);font-size:20px;cursor:pointer;padding:0}.brd8 b{position:absolute;right:-5px;top:-5px;background:#2ecc71;color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;animation:pulse3 1.2s infinite}.mapwrap .goal7{right:56px!important}';document.head.appendChild(st);})();
+const _f8rh=renderHub;renderHub=function(m){_f8rh(m);uniqSync();const mw=document.querySelector('.mapwrap');if(mw&&!$('#brd8')){const n=Q8.ready();mw.insertAdjacentHTML('beforeend',`<button class="brd8" id="brd8" title="Auftragsbrett">📋${n?`<b>${n}</b>`:''}</button>`);$('#brd8').onclick=()=>{sfx('click');openQBoard8();};}
+ const q=$('#f4-q');if(q&&!$('#f8-b')){q.insertAdjacentHTML('afterend',`<button class="pill" id="f8-b">📋 Auftragsbrett ${Q8.st().done}/${QDEF.length}</button>`);$('#f8-b').onclick=()=>openQBoard8();}};
+const _f8mig=migrate;migrate=function(){_f8mig();Q8.st();supS();S.uniq=S.uniq||{};S.stats=S.stats||{};uniqSync();};
+
+/* ---------- 8. Update-Hinweis (einmalig) ---------- */
+const UPD_V='2026-12-07';
+function showUpdateNote(force){if(!S)return false;if(!force&&(S.updSeen===UPD_V||document.querySelector('.modal,.scene6')))return false;
+ if(!force&&!(S.wins>0)){S.updSeen=UPD_V;save();return false;}S.updSeen=UPD_V;save();const d=document.createElement('div');d.className='modal';
+ const L=[['⚔️','Härtere Kämpfe','Alle Gegner sind stärker – je höher deine Lehrkräfte, desto stärker die Gegner. Leveln dauert länger, Siege bringen weniger Kreide.'],
+  ['🎯','Typen zählen mehr','Auf hohen Leveln wirkt der richtige Typ bis ×1,85 – wechsle deine Lehrkräfte passend zum Gegner!'],
+  ['⚡','Kraftaura','Bosse und Elite-Gegner laden sich bei ca. 70 % HP auf und lernen eine neue Attacke.'],
+  ['📋','Auftragsbrett','28 Nebenaufträge mit echten Aufgaben – oben rechts auf der Karte. Belohnungen: Kreide, Joker, Gegenstände.'],
+  ['🛒','Hausmeister-Shop','5 neue Gegenstände und Vorräte wie Energieriegel, Lernzettel oder Kleeblatt (🎒 Team → Kiosk).'],
+  ['🌟','Unique-Skills','7 besondere Attacken, die es nur für besondere Leistungen gibt – nicht zu kaufen!'],
+  ['🏆','Neue Erfolge','Für Punktestände, Siege, Elite-Gegner, Aufträge und mehr.'],
+  ['🧑‍🌾','Wächter & neue Wege','Ein Bach, ein Zaun und die Hauptstraße versperren neue Gebiete. Erfülle die Aufträge von Förster Grünwald, Schülerlotsin Frau Zebra und Waldhüterin Ronja!'],
+  ['🎄','Weihnachtsmarkt umgezogen','Der Große Weihnachtsmarkt liegt jetzt am Stadttor West (links beim Bus).'],
+  ['📚','Mehr Fachfragen','Über 550 Fragen plus immer neue, automatisch erzeugte Aufgaben.']];
+ d.innerHTML=`<div class="card modalcard reveal" style="border:2px solid #ffd23f;box-shadow:0 0 30px rgba(255,210,63,.35)"><div style="text-align:center"><div style="font-size:44px">🎁</div><h3 style="margin:2px 0">Neu in LEHRERMON!</h3><div class="small mut">Update vom 7. Dezember</div></div>
+ <div style="max-height:44vh;overflow:auto;margin-top:10px">${L.map(([i,t,x])=>`<div class="itemrow" style="align-items:flex-start"><span class="ic">${i}</span><div style="flex:1"><b>${t}</b><div class="small mut">${x}</div></div></div>`).join('')}</div>
+ <div class="small mut" style="text-align:center;margin-top:8px">Dein Spielstand bleibt erhalten. Viel Spaß!</div><button class="btn big gold" style="margin-top:10px;width:100%">Los geht’s!</button></div>`;
+ document.body.appendChild(d);sfx('levelup');d.querySelector('button').onclick=()=>{d.remove();renderHub();};return true;}
+const _f8rh2=renderHub;renderHub=function(m){_f8rh2(m);setTimeout(()=>{if($('#zonePanel'))showUpdateNote();},900);};
+const _f8os=openSheet;openSheet=function(){_f8os();const g=document.querySelector('.sheet .grid');if(!g)return;g.insertAdjacentHTML('beforeend','<button data-f8="upd"><span>🎁</span>Neuigkeiten</button><button data-f8="brd"><span>📋</span>Auftragsbrett</button>');
+ g.querySelectorAll('[data-f8]').forEach(b=>b.onclick=()=>{const s=document.querySelector('.sheet');if(s)s.remove();b.dataset.f8==='upd'?showUpdateNote(true):openQBoard8();});};
+/* ================= FEATURES 9: NPCs mit Aufträgen öffnen neue Gebiete · Fluss, Zaun & Schranken ================= */
+const RIVER=[],BR_E=[];for(let y=2;y<=47;y++)[73,74].forEach(x=>{if([18,19,39,40,47].includes(y))BR_E.push([x,y]);else RIVER.push([x,y]);});
+const FENCE=[],GATE_W=[];for(let y=2;y<=17;y++)FENCE.push([77,y]);for(let x=78;x<=106;x++){if(x===90||x===91)GATE_W.push([x,17]);else FENCE.push([x,17]);}
+const GATE_S=[[21,48],[22,48],[23,48],[75,48],[76,48]];
+const GATES=[
+ {id:'ost',name:'Stadtbach',where:'an der Brücke über den Stadtbach (Mitte rechts)',npc:{n:'Förster Grünwald',i:'🧑‍🌾',p:[72,38],c:'#2f7a3a'},tiles:BR_E,zones:['platz','skate','wald'],
+  intro:['Halt! Der Stadtbach ist seit dem Ewigen Winter übergetreten – die Brücken sind gesperrt.','Dahinter liegen Sportplatz, Skatepark und der Schulwald. Und irgendwo da hinten soll ein Eispalast aufgetaucht sein …','Hilf mir, dann lasse ich dich rüber!'],
+  tasks:[{t:'boss',id:'krampus',x:'Besiege den Krampus auf dem Wintermarkt'},{t:'quiz',subj:['Biologie','Geographie'],n:5,x:'Beantworte 5 Fragen in Biologie oder Geographie richtig (Wasserkreislauf & Co.)'},{t:'win',n:4,x:'Gewinne 4 Kämpfe (die Brückenpfeiler freiräumen)'}],
+  done:'Die Brücken sind frei! Pass auf dich auf – hinter dem Bach sind die Gegner stärker.',rew:{kr:300,it:1,jk:1}},
+ {id:'sued',name:'Hauptstraße',where:'am Zebrastreifen links unten',npc:{n:'Schülerlotsin Frau Zebra',i:'🦺',p:[24,46],c:'#d4a017'},tiles:GATE_S,zones:['garten','teich','bolz'],
+  intro:['Stopp! Über die Hauptstraße geht hier niemand ohne meine Erlaubnis.','Auf der anderen Seite liegen Schulgarten, Eisteich und Bolzplatz. Und seit Kurzem blinkt da unten eine eisige Eisbahn …','Zeig mir, dass du sicher und schlau unterwegs bist!'],
+  tasks:[{t:'boss',id:'schneeschieber',x:'Besiege den Schneeschieber-Koloss auf dem Sportplatz'},{t:'quiz',subj:['Mathe','Technik/Physik'],n:6,x:'Beantworte 6 Fragen in Mathe oder Physik richtig (Bremsweg berechnen!)'},{t:'win',n:5,zones:['platz','skate'],x:'Gewinne 5 Kämpfe auf dem Sportplatz oder im Skatepark'}],
+  done:'Schranke auf! Immer erst links, dann rechts, dann wieder links schauen!',rew:{kr:400,it:2,jk:1}},
+ {id:'wald',name:'Schulwald',where:'am Waldtor oben rechts',npc:{n:'Waldhüterin Ronja',i:'🧝',p:[92,18],c:'#1f6a3a'},tiles:GATE_W,zones:['wald'],
+  intro:['Der Schulwald ist eingezäunt – seit der Frost kam, ist es dort gefährlich.','Ein Pfad führt mitten hindurch bis ganz nach Norden. Dort soll der Frostkönig seinen Palast gebaut haben.','Nur wer stark ist und die Natur kennt, darf hinein.'],
+  tasks:[{t:'boss',id:'hecht',x:'Besiege den Eisbrecher-Hecht im Eisteich'},{t:'quiz',subj:['Biologie'],n:8,x:'Beantworte 8 Biologie-Fragen richtig'},{t:'lvl',n:15,x:'Bring eine Lehrkraft auf Level 15'}],
+  done:'Das Waldtor ist offen. Folge dem Pfad – und hüte dich vor dem Waldschrat!',rew:{kr:500,it:2,jk:2}}];
+const gS=()=>{S.gates=S.gates||{};return S.gates;};
+const gSt=id=>{const s=gS();return s[id]=s[id]||{st:'new',p:{}};};
+const gOpen=id=>gSt(id).st==='open';
+const bossEver=id=>!!((S.bosses&&S.bosses[id])||(S.gEver&&S.gEver[id]));
+function taskProg(gid,i){const t=GATES.find(g=>g.id===gid).tasks[i],s=gSt(gid);if(t.t==='boss')return bossEver(t.id)?1:0;if(t.t==='lvl')return Math.min(t.n,teamMaxLv());return Math.min(t.n||1,s.p[i]||0);}
+const taskNeed=t=>t.t==='boss'?1:t.n;
+const gAllDone=gid=>GATES.find(g=>g.id===gid).tasks.every((t,i)=>taskProg(gid,i)>=taskNeed(t));
+const GT=new Map();function gIndex(){GT.clear();GATES.forEach(g=>{g.tiles.forEach(([x,y])=>GT.set(x+','+y,g.id));GT.set(g.npc.p[0]+','+g.npc.p[1],'npc:'+g.id);});RIVER.forEach(([x,y])=>GT.set(x+','+y,'river'));FENCE.forEach(([x,y])=>GT.set(x+','+y,'fence'));}gIndex();
+const _f9ns=npcSolid;npcSolid=function(x,y){if(_f9ns(x,y))return true;if(MAPID!=='world'||!S)return false;const k=GT.get(x+','+y);if(!k)return false;if(k==='river'||k==='fence'||k.startsWith('npc:'))return true;return !gOpen(k);};
+/* Ereignisse für Aufträge */
+function gEv(kind,info){if(!S)return;let ch=false;GATES.forEach(g=>{const s=gSt(g.id);if(s.st!=='active')return;g.tasks.forEach((t,i)=>{if(t.t!==kind)return;if((s.p[i]||0)>=t.n)return;
+ if(kind==='quiz'&&t.subj&&!t.subj.includes(info))return;if(kind==='win'&&t.zones&&!(info&&t.zones.includes(info.zone)))return;s.p[i]=(s.p[i]||0)+1;ch=true;
+ if(s.p[i]>=t.n)try{qPop(`${g.npc.i} Teilauftrag erledigt: ${t.x}`,'linear-gradient(90deg,#1f8a4c,#2a62b8)');}catch(e){}});
+ if(gAllDone(g.id)&&!s.told){s.told=1;ch=true;setTimeout(()=>{try{qPop(`${g.npc.i} ${g.npc.n} wartet auf dich – Auftrag komplett!`);}catch(e){}},1200);}});if(ch)save();}
+const _f9win=win;win=async function(){const bid=B&&B.boss&&B.boss.id,zone=B&&B.station&&B.station.id;await _f9win();if(bid){S.gEver=S.gEver||{};S.gEver[bid]=1;}gEv('win',{zone});GATES.forEach(g=>{const s=gSt(g.id);if(s.st==='active'&&gAllDone(g.id)&&!s.told){s.told=1;save();}});};
+document.addEventListener('click',e=>{const b=e.target.closest('.qopt');if(!b||b.dataset.q9)return;b.dataset.q9=1;setTimeout(()=>{if(S&&!b.classList.contains('wrong'))gEv('quiz',LASTQS8);},40);},true);
+/* Dialog */
+function openGateNpc(gid){const g=GATES.find(x=>x.id===gid),s=gSt(gid);const d=document.createElement('div');d.className='modal';let body,btn;
+ const tl=g.tasks.map((t,i)=>{const p=taskProg(gid,i),n=taskNeed(t),ok=p>=n;return `<div class="itemrow" style="${ok?'border-color:#2ecc71':''}"><span class="ic">${ok?'✅':t.t==='boss'?'💢':t.t==='quiz'?'📚':t.t==='lvl'?'⭐':'⚔️'}</span><div style="flex:1"><div class="small"><b>${t.x}</b></div>${n>1?`<div style="height:6px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:4px"><i style="display:block;height:100%;width:${Math.round(100*p/n)}%;background:${ok?'#2ecc71':'var(--gold)'}"></i></div><div class="small mut">${p}/${n}</div>`:''}</div></div>`;}).join('');
+ if(s.st==='open'){body=`<p>${g.done}</p>`;btn='Danke!';}
+ else if(s.st==='new'){body=g.intro.map(x=>`<p style="margin:6px 0">${x}</p>`).join('')+`<h4 style="margin:10px 0 4px">📜 Auftrag</h4>${tl}<div class="small mut" style="margin-top:6px">Belohnung: ${g.rew.kr} 🖍️ · ${g.rew.it} 🎒 · ${g.rew.jk} 🃏 – und der Weg wird frei.</div>`;btn='Auftrag annehmen';}
+ else if(gAllDone(gid)){body=`<p>Großartig, alles erledigt!</p>${tl}`;btn='🔓 Weg freigeben!';}
+ else{body=`<p>Wie läuft’s? Noch nicht ganz fertig:</p>${tl}<div class="small mut" style="margin-top:6px">Fragen zählen, wenn du sie im Kampf (🧠 Wissen) oder bei Brettern richtig beantwortest.</div>`;btn='Weiter geht’s';}
+ d.innerHTML=`<div class="card modalcard reveal"><div style="display:flex;gap:10px;align-items:center"><div style="font-size:42px;width:56px;height:56px;border-radius:50%;background:${g.npc.c};display:flex;align-items:center;justify-content:center;border:2px solid #fff">${g.npc.i}</div><div><h3 style="margin:0">${g.npc.n}</h3><div class="small mut">${s.st==='open'?'✔ Weg frei':'Wächter*in: '+g.name}</div></div></div>
+ <div style="max-height:56vh;overflow:auto;margin-top:6px">${body}</div><button class="btn big gold" style="margin-top:10px;width:100%">${btn}</button></div>`;document.body.appendChild(d);sfx('click');
+ d.querySelector('button').onclick=()=>{d.remove();if(s.st==='new'){s.st='active';save();qPop(`📜 Neuer Auftrag von ${g.npc.n}!`);renderHub();}
+  else if(s.st==='active'&&gAllDone(gid)){s.st='open';const r=g.rew;S.kreide+=r.kr;addJoker(r.jk);const L=[`+${r.kr} 🖍️`,`+${r.jk} 🃏`];for(let i=0;i<r.it;i++){const k=giveItem();L.push(`${ITEMS[k].i} ${ITEMS[k].n}`);}addScore(1500);sfx('levelup');save();renderHub();
+   setTimeout(()=>{const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card modalcard reveal" style="text-align:center"><div style="font-size:50px">🔓</div><h3 style="margin:4px 0">${g.name}: Weg frei!</h3><div class="small mut">Neue Gebiete: ${g.zones.map(z=>{const st=STATIONS.find(s=>s.id===z);return st?st.icon+' '+st.name:z;}).join(', ')}</div><div class="msg ok" style="margin-top:8px">${L.join(' · ')}</div><button class="btn big gold" style="margin-top:10px">Los!</button></div>`;document.body.appendChild(m);m.querySelector('button').onclick=()=>m.remove();},300);}};}
+const _f9bump=bumpAt;bumpAt=function(x,y){if(MAPID==='world'&&S){const k=GT.get(x+','+y);if(k&&k.startsWith('npc:')){openGateNpc(k.slice(4));return true;}
+ if(k&&GATES.some(g=>g.id===k)&&!gOpen(k)){const g=GATES.find(q=>q.id===k);sfx('wrong');toast(`🚧 Gesperrt – sprich mit ${g.npc.n} ${g.npc.i}`);return true;}
+ if(k==='river'){toast('🌊 Der Stadtbach ist zu reißend – nimm eine Brücke.');return true;}if(k==='fence'){toast('🪵 Ein Zaun. Das Waldtor ist weiter oben rechts.');return true;}}return _f9bump(x,y);};
+/* Ziel-Anzeige: blockiertes nächstes Gebiet → zur NPC schicken */
+function gateGoal(){if(!S||!S.st)return null;const rc=recommended();if(!rc)return null;const g=GATES.find(g=>g.zones.includes(rc.id)&&!gOpen(g.id))||(rc.id==='wald'&&!gOpen('ost')?GATES[0]:null);if(!g)return null;
+ const s=gSt(g.id);if(s.st==='new')return `Der Weg zu ${rc.icon} ${rc.name} ist versperrt. Sprich mit ${g.npc.i} ${g.npc.n} ${g.where}.`;
+ if(gAllDone(g.id))return `Auftrag erledigt! Geh zu ${g.npc.i} ${g.npc.n} ${g.where} und lass dir den Weg freigeben.`;
+ const i=g.tasks.findIndex((t,j)=>taskProg(g.id,j)<taskNeed(t));return `Auftrag für ${g.npc.n}: ${g.tasks[i].x} (${taskProg(g.id,i)}/${taskNeed(g.tasks[i])}).`;}
+/* Zeichnen: Fluss, Brücken, Zaun, Schranken, NPCs */
+const _f9dx=drawExtra;drawExtra=function(g,t){_f9dx(g,t);if(MAPID!=='world'||!S)return;
+ RIVER.forEach(([x,y])=>{const X=x*TS,Y=y*TS;g.fillStyle='#3a86c8';g.fillRect(X,Y,TS,TS);g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=.8;g.beginPath();const o=Math.sin(t/400+y*.7+x)*2;g.moveTo(X+2,Y+5+o);g.quadraticCurveTo(X+8,Y+2+o,X+14,Y+5+o);g.moveTo(X+2,Y+11-o);g.quadraticCurveTo(X+8,Y+8-o,X+14,Y+11-o);g.stroke();
+  if(x===73){g.fillStyle='#d9e8f5';g.fillRect(X,Y,1.5,TS);}if(x===74){g.fillStyle='#d9e8f5';g.fillRect(X+TS-1.5,Y,1.5,TS);}});
+ const ost=gOpen('ost');BR_E.forEach(([x,y])=>{const X=x*TS,Y=y*TS;g.fillStyle='#3a86c8';g.fillRect(X,Y,TS,TS);g.fillStyle='#8a5a2a';g.fillRect(X,Y+1,TS,TS-2);g.strokeStyle='#5a3a1a';g.lineWidth=.6;for(let i=0;i<4;i++){g.beginPath();g.moveTo(X+i*4+2,Y+1);g.lineTo(X+i*4+2,Y+TS-1);g.stroke();}});
+ const bar=(X,Y,w,open)=>{if(open)return;g.fillStyle='#fff';g.fillRect(X,Y-2,w,4);g.fillStyle='#d62839';for(let i=0;i<w;i+=6)g.fillRect(X+i,Y-2,3,4);g.fillStyle='#333';g.fillRect(X-1,Y-6,2,10);g.fillRect(X+w-1,Y-6,2,10);};
+ [[18,19],[39,40],[47]].forEach(rows=>{const y0=rows[0]*TS,h=rows.length*TS;if(!ost){bar(73*TS+TS,y0+2,0,false);g.save();g.translate(73*TS+TS,y0+h/2);g.rotate(Math.PI/2);bar(-h/2+2,0,h-4,false);g.restore();g.font='9px sans-serif';g.textAlign='center';g.fillText('🚧',73*TS+TS,y0-2);}});
+ const sued=gOpen('sued');if(!sued){bar(21*TS+1,48*TS+5,3*TS-2,false);bar(75*TS+1,48*TS+5,2*TS-2,false);g.font='9px sans-serif';g.textAlign='center';g.fillText('🚧',22*TS+8,48*TS+13);g.fillText('🚧',76*TS,48*TS+13);}
+ const wald=gOpen('wald');FENCE.forEach(([x,y])=>{const X=x*TS,Y=y*TS;g.fillStyle='#8a5a2a';if(y===17){g.fillRect(X,Y+6,TS,2);g.fillRect(X,Y+11,TS,2);g.fillRect(X+2,Y+3,2.5,12);g.fillRect(X+10,Y+3,2.5,12);}else{g.fillRect(X+6,Y,2,TS);g.fillRect(X+10,Y,2,TS);g.fillRect(X+4,Y+3,8,2.5);g.fillRect(X+4,Y+11,8,2.5);}});
+ GATE_W.forEach(([x,y],i)=>{const X=x*TS,Y=y*TS;g.fillStyle='#5a3a1a';g.fillRect(X+(i?TS-2:0),Y+2,2,13);if(!wald){g.fillStyle='#a0703a';g.fillRect(X+(i?0:2),Y+5,TS-2,8);g.strokeStyle='#5a3a1a';g.lineWidth=.7;g.strokeRect(X+(i?0:2),Y+5,TS-2,8);g.fillStyle='#ffd23f';g.fillRect(X+(i?1:TS-3),Y+8,2,2);}});
+ GATES.forEach((G,i)=>{const [x,y]=G.npc.p,X=x*TS+8,Y=y*TS+8,s=gSt(G.id),bob=Math.sin(t/350+i)*.8;g.fillStyle='rgba(30,40,80,.35)';g.beginPath();g.ellipse(X,Y+6,6,2.5,0,0,7);g.fill();
+  g.fillStyle=G.npc.c;g.beginPath();g.roundRect(X-5,Y-3-bob,10,10,4);g.fill();g.strokeStyle='#fff';g.lineWidth=.7;g.stroke();g.fillStyle='#f6d2a8';g.beginPath();g.arc(X,Y-8-bob,5.5,0,7);g.fill();g.font='9px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(G.npc.i,X,Y-8-bob);
+  const mark=s.st==='open'?null:s.st==='new'?'!':gAllDone(G.id)?'✔':'…';if(mark){const bb=Math.sin(t/180+i)*1.5;g.fillStyle=mark==='✔'?'#2ecc71':'#ffd23f';g.beginPath();g.roundRect(X+3,Y-22+bb,10,10,3);g.fill();g.fillStyle='#1a1440';g.font='bold 8px sans-serif';g.fillText(mark,X+8,Y-16.8+bb);}
+  g.font='bold 5px Nunito,sans-serif';const nm=G.npc.n,w=g.measureText(nm).width+6;g.fillStyle='rgba(20,25,58,.85)';g.beginPath();g.roundRect(X-w/2,Y+8,w,8,4);g.fill();g.fillStyle='#fff';g.fillText(nm,X,Y+12.2);});};
+/* Bestandsspielstände nicht einsperren */
+const _f9mig=migrate;migrate=function(){_f9mig();const s=gS();if(!S.gMig){S.gMig=1;const z=S.zones||[];GATES.forEach(g=>{if(g.zones.some(id=>z.includes(id)&&(S.st&&((S.st.cleared||[]).includes(id)||(S.st.wins||{})[id]))))gSt(g.id).st='open';});
+  if(gOpen('sued')||gOpen('wald'))gSt('ost').st='open';}};
+function gateRescue(){if(!S||!S.pos||(S.map&&S.map!=='world'))return;const {x,y}=S.pos;const need=[];if(x>=75&&y<=47)need.push('ost');if(y>=54)need.push('sued');if(x>=78&&y<=16)need.push('wald');
+ need.forEach(id=>{if(!gOpen(id)){gSt(id).st='open';}});}
+const _f9mig2=migrate;migrate=function(){_f9mig2();gateRescue();};
+
+/* ---------- Goldene Amtsaktionen im Team-Menü an- und ablegen ---------- */
+const amtAll=m=>PROMO.slice(0,promoTier(m.lvl)).map(p=>p.mv);
+const amtOn=m=>amtAll(m).filter(id=>!(m.amtOff||[]).includes(id));
+eqMax=function(m){return Math.max(1,7-amtOn(m).length);};
+const _f9mf=mkFighter;mkFighter=function(m){const f=_f9mf(m);if(f.amt)f.amt=f.amt.filter(id=>!(m.amtOff||[]).includes(id));return f;};
+const _f9rt=renderTeam;renderTeam=function(msg){_f9rt(msg);const app=$('#app');if(!app||!S)return;
+ const cards=[...app.querySelectorAll('.card')].filter(c=>[...c.querySelectorAll('h3')].some(h=>/^Ausgerüstet/.test(h.textContent.trim())));if(cards.length!==S.team.length)return;
+ cards.forEach((c,i)=>{const m=S.team[i],all=amtAll(m);const h3=[...c.querySelectorAll('h3')].find(h=>/^Ausgerüstet/.test(h.textContent.trim()));const tot=1+m.equip.length+amtOn(m).length;
+  h3.textContent=`Ausgerüstet (${tot}/8 Attacken)`;const err=h3.nextElementSibling;if(err&&err.classList.contains('err')&&tot<=8)err.remove();
+  if(!all.length)return;const full=tot>=8;
+  const rows=all.map(id=>{const on=!(m.amtOff||[]).includes(id),k=SKILLS[id];return `<div class="skill" style="border-left-color:#ffd23f;background:linear-gradient(135deg,rgba(58,42,106,.55),rgba(138,90,0,.45))${on?'':';opacity:.6'}"><div style="flex:1"><div class="t">🎓 ${k.name} <small class="mut">(Amtsaktion${k.cd?`, Abklingzeit ${k.cd}`:''})</small></div><div class="d">${k.desc||''}</div></div>
+   ${on?`<button class="btn sm ghost" data-amtoff="${i}:${id}">Ablegen</button>`:`<button class="btn sm gold" style="animation:none" data-amton="${i}:${id}" ${full?'disabled':''}>Ausrüsten</button>`}</div>`;}).join('');
+  h3.insertAdjacentHTML('afterend',`<div class="small mut" style="margin:2px 0 4px">🎓 Goldene Amtsaktionen aus deinen Beförderungen – zählen zu den 8 Attacken:</div>${rows}${full?'':''}`);});
+ app.querySelectorAll('[data-amtoff]').forEach(b=>b.onclick=()=>{const [i,id]=b.dataset.amtoff.split(':');const m=S.team[+i];m.amtOff=[...new Set([...(m.amtOff||[]),id])];sfx('click');save();renderTeam(`🎓 ${SKILLS[id].name} abgelegt – Platz für eine andere Attacke.`);});
+ app.querySelectorAll('[data-amton]').forEach(b=>b.onclick=()=>{const [i,id]=b.dataset.amton.split(':');const m=S.team[+i];if(1+m.equip.length+amtOn(m).length>=8)return;m.amtOff=(m.amtOff||[]).filter(x=>x!==id);sfx('up');save();renderTeam(`🎓 ${SKILLS[id].name} ausgerüstet.`);});};
 
 /* ---------- Untere Menüleiste ---------- */
 const NAV=[['map','🗺️','Karte',()=>renderHub()],['team','🎒','Team',()=>renderTeam()],['heal','🍪','Heilen',()=>heal()],['score','🏆','Punkte',()=>renderScore()],['more','☰','Mehr',()=>openSheet()]];
@@ -4598,7 +4972,7 @@ async function doMove(u,t,m){
 async function checkFaint(){const e=B.enemy,p=cur();
  if(e.hp<=0){sfx('faint');await say(`${e.name} ist besiegt!`);await win();return true;}
  if(p.hp<=0){sfx('faint');await say(`${p.name} ist erschöpft und braucht eine Pause!`);if(B.f.every(x=>x.hp<=0))await lose();return true;}return false;}
-async function win(){B.over=true;sfx('victory');const e=B.enemy;const rm=(e.elite?2:1)*(B.station&&B.station.room?1.5:1);if(e.elite)S.stats.elite=(S.stats.elite||0)+1;const xp=Math.round((12+e.lvl*9)*(B.boss?3:1)*rm);const kr=Math.round((5+e.lvl*2.5)*(B.boss?3:1)*rm)+B.loot;
+async function win(){B.over=true;sfx('victory');const e=B.enemy;const rm=(e.elite?2:1)*(B.station&&B.station.room?1.5:1);if(e.elite)S.stats.elite=(S.stats.elite||0)+1;const xp=Math.round((10+e.lvl*8)*(B.boss?3:1)*rm*(window.XPM||1));const kr=Math.round((4+e.lvl*2)*(B.boss?3:1)*rm*(window.KRM||1))+B.loot;
  S.kreide+=kr;S.wins++;let pts=addScore(100*e.lvl*(B.boss?5:1)*(e.elite?2:1));const lines=[`+${kr} Kreide 🖍️`];
  B.f.forEach((f,i)=>{const m=S.team[i];m.hp=f.hp;if(!B.used.has(i)||f.hp<=0)return;m.xp+=xp;lines.push(`${f.name}: +${xp} EP`);
   while(m.xp>=xpNeed(m.lvl)){const old=stats(m).maxhp;m.xp-=xpNeed(m.lvl);m.lvl++;m.hp+=stats(m).maxhp-old;lines.push(`⭐ ${f.name} erreicht Level ${m.lvl}!`);pts+=addScore(50,'lvl');setTimeout(()=>sfx('levelup'),2900);}});
