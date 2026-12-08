@@ -74,6 +74,8 @@ Neue Gebiete sind durch natürliche Grenzen abgetrennt und werden durch Aufträg
 Die Zielanzeige oben auf der Karte schickt automatisch zur richtigen Person. Bestehende Spielstände, die schon weiter sind, werden nicht eingesperrt.
 
 ### 📅 Schuljahre (endlos)
+**Neu:** Über „🔄 Jahr wechseln“ (oder ☰ Mehr) kann man jederzeit in frühere Schuljahre zurück, um schwächere Lehrkräfte bei leichteren Gegnern zu trainieren. Der Fortschritt jedes Jahres wird gespeichert.
+
 Wer den Krampus besiegt, wird **versetzt** und startet das nächste Schuljahr:
 - Alle Gegner sind 10 Level stärker.
 - Es gibt mehr **⭐ Elite-Gegner**. Sie leuchten golden und bringen doppelte Belohnung.

@@ -4431,6 +4431,21 @@ updateZonePanel=function(){const el=$('#zonePanel');if(!el||!S)return;const z=zo
   fs:`${Math.min(w,WINS_NEEDED)}/${WINS_NEEDED} Siege`,f:()=>fightIn(st),...(pause||{}),bl:st.boss&&S.bosses[st.boss]?'💢 Revanche':'💢 Boss',bs,b:alive&&bossOk?()=>bossIn(st):null});
  if(alive)tip('zone1');};
 showLockInfo=function(id){const I=INT[id];zpRender({title:`🔒 ${I.icon} ${I.name}`,lv:`Lv ${I.lv[0]+yearAdd()}–${I.lv[1]+yearAdd()}`,info:(I.lockTxt||'Noch verschlossen.').replace(/<[^>]+>/g,''),fs:'erst in ein Gebiet gehen',bs:'kein Boss hier'});};
+
+/* ---------- Zoom für die Karte ---------- */
+const ZOOMS=[.55,.7,.85,1,1.25,1.5,1.8];let ZI7=3;try{const zs=localStorage.getItem('lm_zoom');const z=+zs;if(zs!==null&&zs!==''&&z>=0&&z<ZOOMS.length)ZI7=z;}catch(e){}
+const _f7vw=mapVW;mapVW=function(cssW){const b=_f7vw(cssW);return Math.max(6*TS,Math.min(MW*TS,b/ZOOMS[ZI7]));};
+function setZoom7(i){ZI7=Math.max(0,Math.min(ZOOMS.length-1,i));try{localStorage.setItem('lm_zoom',ZI7);}catch(e){}const l=$('#zl7');if(l)l.textContent=Math.round(ZOOMS[ZI7]*100)+'%';
+ const p=$('#zp7'),m=$('#zm7');if(p)p.disabled=ZI7>=ZOOMS.length-1;if(m)m.disabled=ZI7<=0;}
+(()=>{const st=document.createElement('style');st.textContent='.zoom7{position:absolute;right:8px;top:56px;z-index:4;display:flex;flex-direction:column;gap:4px;align-items:center}.zoom7 button{width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(12,14,34,.82);color:#fff;font:900 20px/1 Nunito,sans-serif;cursor:pointer;padding:0}.zoom7 button:disabled{opacity:.35}.zoom7 span{font-size:9px;font-weight:900;color:#fff;background:rgba(12,14,34,.7);border-radius:6px;padding:1px 4px}';document.head.appendChild(st);})();
+const _f7rhz=renderHub;renderHub=function(m){_f7rhz(m);const mw=document.querySelector('.mapwrap'),cv=$('#map');if(!mw||!cv||$('#zoom7'))return;
+ mw.insertAdjacentHTML('beforeend','<div class="zoom7" id="zoom7"><button id="zp7" title="Hineinzoomen">＋</button><span id="zl7"></span><button id="zm7" title="Herauszoomen">－</button></div>');
+ $('#zp7').addEventListener('pointerdown',e=>e.stopPropagation());$('#zm7').addEventListener('pointerdown',e=>e.stopPropagation());
+ $('#zp7').onclick=e=>{e.stopPropagation();sfx('click');setZoom7(ZI7+1);};$('#zm7').onclick=e=>{e.stopPropagation();sfx('click');setZoom7(ZI7-1);};setZoom7(ZI7);
+ cv.addEventListener('wheel',e=>{e.preventDefault();setZoom7(ZI7+(e.deltaY<0?1:-1));},{passive:false});
+ let d0=0;cv.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);MV.held=null;MV.path=[];}},{passive:true});
+ cv.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){e.preventDefault();const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(d/d0>1.25){setZoom7(ZI7+1);d0=d;}else if(d/d0<.8){setZoom7(ZI7-1);d0=d;}}},{passive:false});
+ cv.addEventListener('touchend',e=>{if(e.touches.length<2)d0=0;},{passive:true});};
 /* ================= QUIZ 4: weitere Fachfragen ================= */
 const QADD4={
 Englisch:[
@@ -4696,9 +4711,13 @@ const _f8rh=renderHub;renderHub=function(m){_f8rh(m);uniqSync();const mw=documen
 const _f8mig=migrate;migrate=function(){_f8mig();Q8.st();supS();S.uniq=S.uniq||{};S.stats=S.stats||{};uniqSync();};
 
 /* ---------- 8. Update-Hinweis (einmalig) ---------- */
-const UPD_V='2026-12-07';
+const UPD_V='2026-12-08';
 function showUpdateNote(force){if(!S)return false;if(!force&&(S.updSeen===UPD_V||document.querySelector('.modal,.scene6')))return false;
  if(!force&&!(S.wins>0)){S.updSeen=UPD_V;save();return false;}S.updSeen=UPD_V;save();const d=document.createElement('div');d.className='modal';
+ const LN=[['📅','Schuljahr wechseln','Über „🔄 Jahr wechseln“ kannst du in frühere Schuljahre zurück und schwächere Lehrkräfte bei leichteren Gegnern trainieren.'],
+  ['🔍','Karten-Zoom','Mit ＋ und － rechts auf der Karte (oder zwei Fingern) hinein- und herauszoomen.'],
+  ['🎓','Amtsaktionen ablegen','Die goldenen Amtsaktionen kannst du im Team-Menü ab- und wieder ausrüsten.'],
+  ['💪','Stärkere Gegner auf hohen Leveln','Ab Level 20 werden die Gegner deutlich stärker – Typen beachten und Lehrkräfte wechseln!']];
  const L=[['⚔️','Härtere Kämpfe','Alle Gegner sind stärker – je höher deine Lehrkräfte, desto stärker die Gegner. Leveln dauert länger, Siege bringen weniger Kreide.'],
   ['🎯','Typen zählen mehr','Auf hohen Leveln wirkt der richtige Typ bis ×1,85 – wechsle deine Lehrkräfte passend zum Gegner!'],
   ['⚡','Kraftaura','Bosse und Elite-Gegner laden sich bei ca. 70 % HP auf und lernen eine neue Attacke.'],
@@ -4709,8 +4728,8 @@ function showUpdateNote(force){if(!S)return false;if(!force&&(S.updSeen===UPD_V|
   ['🧑‍🌾','Wächter & neue Wege','Ein Bach, ein Zaun und die Hauptstraße versperren neue Gebiete. Erfülle die Aufträge von Förster Grünwald, Schülerlotsin Frau Zebra und Waldhüterin Ronja!'],
   ['🎄','Weihnachtsmarkt umgezogen','Der Große Weihnachtsmarkt liegt jetzt am Stadttor West (links beim Bus).'],
   ['📚','Mehr Fachfragen','Über 550 Fragen plus immer neue, automatisch erzeugte Aufgaben.']];
- d.innerHTML=`<div class="card modalcard reveal" style="border:2px solid #ffd23f;box-shadow:0 0 30px rgba(255,210,63,.35)"><div style="text-align:center"><div style="font-size:44px">🎁</div><h3 style="margin:2px 0">Neu in LEHRERMON!</h3><div class="small mut">Update vom 7. Dezember</div></div>
- <div style="max-height:44vh;overflow:auto;margin-top:10px">${L.map(([i,t,x])=>`<div class="itemrow" style="align-items:flex-start"><span class="ic">${i}</span><div style="flex:1"><b>${t}</b><div class="small mut">${x}</div></div></div>`).join('')}</div>
+ d.innerHTML=`<div class="card modalcard reveal" style="border:2px solid #ffd23f;box-shadow:0 0 30px rgba(255,210,63,.35)"><div style="text-align:center"><div style="font-size:44px">🎁</div><h3 style="margin:2px 0">Neu in LEHRERMON!</h3><div class="small mut">Update vom 8. Dezember</div></div>
+ <div style="max-height:46vh;overflow:auto;margin-top:10px">${LN.map(([i,t,x])=>`<div class="itemrow" style="align-items:flex-start"><span class="ic">${i}</span><div style="flex:1"><b>${t}</b><div class="small mut">${x}</div></div></div>`).join('')}<details style="margin-top:8px"><summary class="small" style="cursor:pointer;color:var(--gold);font-weight:800">Frühere Neuerungen (7. Dezember) anzeigen</summary>${L.map(([i,t,x])=>`<div class="itemrow" style="align-items:flex-start"><span class="ic">${i}</span><div style="flex:1"><b>${t}</b><div class="small mut">${x}</div></div></div>`).join('')}</details></div>
  <div class="small mut" style="text-align:center;margin-top:8px">Dein Spielstand bleibt erhalten. Viel Spaß!</div><button class="btn big gold" style="margin-top:10px;width:100%">Los geht’s!</button></div>`;
  document.body.appendChild(d);sfx('levelup');d.querySelector('button').onclick=()=>{d.remove();renderHub();};return true;}
 const _f8rh2=renderHub;renderHub=function(m){_f8rh2(m);setTimeout(()=>{if($('#zonePanel'))showUpdateNote();},900);};
@@ -4805,6 +4824,26 @@ const _f9rt=renderTeam;renderTeam=function(msg){_f9rt(msg);const app=$('#app');i
   h3.insertAdjacentHTML('afterend',`<div class="small mut" style="margin:2px 0 4px">🎓 Goldene Amtsaktionen aus deinen Beförderungen – zählen zu den 8 Attacken:</div>${rows}${full?'':''}`);});
  app.querySelectorAll('[data-amtoff]').forEach(b=>b.onclick=()=>{const [i,id]=b.dataset.amtoff.split(':');const m=S.team[+i];m.amtOff=[...new Set([...(m.amtOff||[]),id])];sfx('click');save();renderTeam(`🎓 ${SKILLS[id].name} abgelegt – Platz für eine andere Attacke.`);});
  app.querySelectorAll('[data-amton]').forEach(b=>b.onclick=()=>{const [i,id]=b.dataset.amton.split(':');const m=S.team[+i];if(1+m.equip.length+amtOn(m).length>=8)return;m.amtOff=(m.amtOff||[]).filter(x=>x!==id);sfx('up');save();renderTeam(`🎓 ${SKILLS[id].name} ausgerüstet.`);});};
+
+/* ---------- Zwischen Schuljahren wechseln ---------- */
+const ySnap=()=>({wins:{...(S.st.wins||{})},cleared:[...(S.st.cleared||[])],gates:[...(S.st.gates||[])],bosses:{...(S.bosses||{})}});
+const yDone=()=>{const all=STATIONS.map(s=>s.id),w={},b={};all.forEach(id=>w[id]=WINS_NEEDED);STATIONS.forEach(s=>{if(s.boss)b[s.boss]=true;});b.krampus=true;
+ return {wins:w,cleared:all,gates:STATIONS.filter(s=>s.boss).map(s=>'boss_'+s.boss).concat(all.map(id=>'zone_'+id)),bosses:b};};
+function switchYear(y){if(!S||y===S.year)return;S.yd=S.yd||{};S.yd[S.year||1]=ySnap();const d=S.yd[y]||(y<(S.maxYear||1)?yDone():{wins:{},cleared:[],gates:[],bosses:{}});
+ S.year=y;S.st.wins={...d.wins};S.st.cleared=[...d.cleared];S.st.gates=[...d.gates];S.bosses={...d.bosses};applyYear();S.team.forEach(m=>m.hp=stats(m).maxhp);save();renderHub();toast(`📅 Du bist jetzt in Schuljahr ${y} (Gegner +${yearAdd()} Lv)`);}
+function openYearPicker(){S.maxYear=Math.max(S.maxYear||1,S.year||1);const cur=S.year||1,d=document.createElement('div');d.className='modal';
+ d.innerHTML=`<div class="card modalcard reveal"><h3 style="margin-top:0">📅 Schuljahr wechseln</h3><div class="small mut">Zu stark geworden – oder sollen andere Lehrkräfte aufholen? Wechsle in ein früheres Schuljahr mit leichteren Gegnern. Team, Skills, Kreide und Punkte bleiben immer erhalten, der Fortschritt jedes Jahres wird gespeichert.</div>
+ <div style="max-height:52vh;overflow:auto;margin-top:8px">${Array.from({length:S.maxYear},(_,i)=>i+1).map(y=>{const a=(y-1)*10,b=STATION_BASE[0][0]+a,c=STATION_BASE[STATION_BASE.length-1][1]+a;const yd=(S.yd||{})[y];const prog=y===cur?S.st.cleared.length:yd?yd.cleared.length:(y<S.maxYear?STATIONS.length:0);
+  return `<div class="itemrow" style="${y===cur?'border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,210,63,.3)':''}"><span class="ic">${y===cur?'📍':'📅'}</span><div style="flex:1"><b>Schuljahr ${y}</b>${y===cur?' <small style="color:var(--gold)">(aktuell)</small>':''}<div class="small mut">Gegner Lv ${b}–${c} · ${prog}/${STATIONS.length} Gebiete geschafft</div></div>
+  ${y===cur?'':`<button class="btn sm gold" style="animation:none" data-yr="${y}">Wechseln</button>`}</div>`;}).join('')}</div>
+ ${S.bosses.krampus&&cur===S.maxYear?`<button class="btn big gold" style="margin-top:8px;width:100%" data-nyr>📅 Neues Schuljahr ${cur+1} beginnen</button>`:''}
+ <button class="btn ghost" style="width:100%;margin-top:8px" data-x>Schließen</button></div>`;document.body.appendChild(d);
+ d.querySelector('[data-x]').onclick=()=>d.remove();const ny=d.querySelector('[data-nyr]');if(ny)ny.onclick=()=>{d.remove();renderYear();};
+ d.querySelectorAll('[data-yr]').forEach(b=>b.onclick=()=>{d.remove();sfx('click');switchYear(+b.dataset.yr);});}
+const _f9ry=renderYear;renderYear=function(){const n=(S.year||1)+1;S.maxYear=Math.max(S.maxYear||1,S.year||1);if(n<=S.maxYear){switchYear(n);return;}
+ _f9ry();const b=$('#ny');if(b){const o=b.onclick;b.onclick=()=>{S.yd=S.yd||{};S.yd[S.year||1]=ySnap();o();S.maxYear=Math.max(S.maxYear||1,S.year);save();};}};
+const _f9rhy=renderHub;renderHub=function(m){_f9rhy(m);S.maxYear=Math.max(S.maxYear||1,S.year||1);const bar=document.querySelector('.yearbar');if(bar&&S.maxYear>1&&!$('#yrsw')){bar.insertAdjacentHTML('beforeend','<button class="btn sm ghost" id="yrsw" style="animation:none;padding:4px 10px">🔄 Jahr wechseln</button>');$('#yrsw').onclick=()=>{sfx('click');openYearPicker();};}};
+const _f9os=openSheet;openSheet=function(){_f9os();const g=document.querySelector('.sheet .grid');if(!g||!S||(S.maxYear||1)<2)return;g.insertAdjacentHTML('beforeend','<button data-f9y><span>📅</span>Schuljahr wechseln</button>');g.querySelector('[data-f9y]').onclick=()=>{const s=document.querySelector('.sheet');if(s)s.remove();openYearPicker();};};
 
 /* ---------- Untere Menüleiste ---------- */
 const NAV=[['map','🗺️','Karte',()=>renderHub()],['team','🎒','Team',()=>renderTeam()],['heal','🍪','Heilen',()=>heal()],['score','🏆','Punkte',()=>renderScore()],['more','☰','Mehr',()=>openSheet()]];
